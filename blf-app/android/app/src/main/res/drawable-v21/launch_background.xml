@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Pure black background matching app theme -->
+    <item>
+        <color android:color="#0A0A0A" />
+    </item>
+
+    <!-- BLF logo with green neon glow — centered -->
+    <item
+        android:left="100dp"
+        android:right="100dp"
+        android:top="200dp"
+        android:bottom="200dp">
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_logo"
+            android:tileMode="disabled" />
+    </item>
+
+</layer-list>

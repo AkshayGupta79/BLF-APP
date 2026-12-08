@@ -1,0 +1,60 @@
+# Flutter/Dart/Pub related
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+
+# Android related
+/android/.gradle
+/android/captures/
+/android/local.properties
+/android/*.iml
+/android/.idea/
+**/gradle-wrapper.jar
+**/gradlew
+**/gradlew.bat
+**/gradle.properties
+
+# iOS related
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Flutter.podspec
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/App.framework
+/ios/Flutter/ephemeral/
+/ios/Pods/
+/ios/.symlinks/
+/ios/Flutter/Flutter.xcframework
+/ios/Flutter/engine/Flutter.framework
+**/GeneratedPluginRegistrant.*
+**/Runner.xcworkspace/
+**/xcuserdata/
+**/Flutter/Flutter.framework
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Build outputs
+**/build/
+**/DerivedData/
+
+# Secrets and local config
+key.properties
+**/*.keystore
+**/*.jks
+
+# Misc
+.idea/
+*.iml
+*.hprof
+
+# Ignore built APKs
+*.apk

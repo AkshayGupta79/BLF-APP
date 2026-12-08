@@ -1,0 +1,76 @@
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+firebase-service-account.json
+**/firebase-service-account.json
+google-services.json
+**/google-services.json
+GoogleService-Info.plist
+**/GoogleService-Info.plist
+key.properties
+**/*.keystore
+**/*.jks
+
+# Runtime Media, Backups, Archives, Logs & DB Dumps
+img/
+live-code/
+_storage_backups/
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+*.sql
+*.log
+
+# Legacy / Backup / Debug PHP Clutter
+api/bkp-index-file-before-mail.php
+api/index-1.php
+api/index-OLD.php
+api/index-before-fcm.php
+api/debug_test_push.php
+Admin_nHJ5JjjJuu2uagFTT48FTV3445vbe4/user-OLD.php
+Admin_nHJ5JjjJuu2uagFTT48FTV3445vbe4/notification-before-fcm.php
+**/assets/js/pages/leaflet-map.init.js
+
+# Composer Dependencies (recreated via `composer install`)
+vendor/
+**/vendor/
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+**/.idea/
+.vscode/
+*.iml
+*.hprof
+
+# Flutter / Dart / Android / iOS Build Outputs & Caches
+blf-app/.dart_tool/
+blf-app/.packages
+blf-app/.flutter-plugins
+blf-app/.flutter-plugins-dependencies
+blf-app/build/
+**/build/
+**/DerivedData/
+blf-app/android/.gradle/
+blf-app/android/captures/
+blf-app/android/local.properties
+blf-app/android/.idea/
+blf-app/ios/Flutter/Flutter.framework
+blf-app/ios/Flutter/Flutter.xcframework
+blf-app/ios/Flutter/Flutter.podspec
+blf-app/ios/Flutter/Generated.xcconfig
+blf-app/ios/Flutter/App.framework
+blf-app/ios/Flutter/ephemeral/
+blf-app/ios/Flutter/engine/Flutter.framework
+blf-app/ios/Pods/
+blf-app/ios/.symlinks/
+**/GeneratedPluginRegistrant.*
+**/Runner.xcworkspace/
+**/xcuserdata/
+*.apk
+*.aab
+*.ipa
+*.dSYM/

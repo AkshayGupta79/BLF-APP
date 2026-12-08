@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLF Member Portal — Business Leaders Forum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <div class="portal-wrapper">
+        <!-- ─── SIDEBAR NAVIGATION ───────────────────────────────────────────── -->
+        <aside class="portal-sidebar" id="portalSidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <img src="assets/img/logo.jpg" alt="BLF Logo">
+                </div>
+                <div class="sidebar-brand-text">
+                    <h2>Business Leaders</h2>
+                    <p>Connect &bull; Collaborate &bull; Grow</p>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+                <div class="menu-category">Main Menu</div>
+                <a href="#dashboard" class="nav-link-custom active" data-view="dashboard">
+                    <i class="ri-dashboard-3-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="javascript:void(0)" class="nav-link-custom" data-bs-toggle="modal" data-bs-target="#punchModal">
+                    <i class="ri-add-circle-line" style="color: var(--accent);"></i>
+                    <span class="fw-bold" style="color: var(--primary);">+ Punch Slip</span>
+                </a>
+                <a href="#slips-history" class="nav-link-custom" data-view="slips-history">
+                    <i class="ri-file-list-3-line"></i>
+                    <span>My Slips & History</span>
+                </a>
+                <a href="#visitors" class="nav-link-custom" data-view="visitors">
+                    <i class="ri-user-add-line"></i>
+                    <span>Visitors Management</span>
+                </a>
+                <a href="#events" class="nav-link-custom" data-view="events">
+                    <i class="ri-calendar-event-line"></i>
+                    <span>Events & Notices</span>
+                </a>
+
+                <div class="menu-category">Networking</div>
+                <a href="#directory" class="nav-link-custom" data-view="directory">
+                    <i class="ri-team-line"></i>
+                    <span>Member Directory</span>
+                </a>
+                <a href="#groups" class="nav-link-custom" data-view="groups">
+                    <i class="ri-community-line"></i>
+                    <span>Chapters & Groups</span>
+                </a>
+                <a href="#gallery" class="nav-link-custom" data-view="gallery">
+                    <i class="ri-image-line"></i>
+                    <span>Media Gallery</span>
+                </a>
+
+                <div class="menu-category">Account & Validity</div>
+                <a href="#membership" class="nav-link-custom" data-view="membership">
+                    <i class="ri-vip-crown-line" style="color: var(--accent);"></i>
+                    <span>My Membership</span>
+                </a>
+                <a href="#profile" class="nav-link-custom" data-view="profile">
+                    <i class="ri-user-settings-line"></i>
+                    <span>Profile & Settings</span>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                    <img src="assets/img/default-avatar.svg" alt="Avatar" class="user-display-avatar user-avatar" style="width:36px; height:36px;">
+                    <div class="overflow-hidden">
+                        <div class="user-display-name text-truncate fw-bold" style="font-size: 13px;">Member</div>
+                        <div class="user-display-company text-truncate text-muted" style="font-size: 11px;">Company</div>
+                    </div>
+                </div>
+                <button class="btn btn-link p-1 text-danger btn-logout-action" title="Logout">
+                    <i class="ri-logout-box-r-line" style="font-size: 18px;"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ─── MAIN CONTENT AREA ────────────────────────────────────────────── -->
+        <main class="portal-main">
+            <!-- Topbar Header -->
+            <header class="portal-topbar">
+                <div class="topbar-left">
+                    <button class="btn btn-light d-lg-none border p-2" id="sidebarToggleBtn">
+                        <i class="ri-menu-2-line"></i>
+                    </button>
+                    <div class="topbar-chapter-badge">
+                        <i class="ri-community-line"></i>
+                        <span id="topbar-chapter-name">BLF Chapter</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Validity Status Pill -->
+                    <div id="topbar-validity-pill" class="validity-pill active">
+                        <i class="ri-checkbox-circle-line"></i> Active
+                    </div>
+
+                    <!-- Quick Punch Button -->
+                    <button class="btn btn-primary-custom py-2 px-3" data-bs-toggle="modal" data-bs-target="#punchModal">
+                        <i class="ri-add-line"></i>
+                        <span class="d-none d-sm-inline">Punch Slip</span>
+                    </button>
+
+                    <!-- Profile Dropdown -->
+                    <div class="dropdown">
+                        <div class="user-profile-menu dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="assets/img/default-avatar.svg" alt="Avatar" class="user-display-avatar user-avatar">
+                            <div class="user-name-role d-none d-md-flex">
+                                <span class="user-display-name name">Member</span>
+                                <span class="user-display-company role">Company</span>
+                            </div>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2" style="border-radius: 12px; min-width: 200px;">
+                            <li><a class="dropdown-item py-2 rounded" href="#profile" onclick="App.switchView('profile')"><i class="ri-user-line me-2 text-primary"></i> My Profile</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="#membership" onclick="App.switchView('membership')"><i class="ri-vip-crown-line me-2 text-warning"></i> Membership Ledger</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 rounded text-danger btn-logout-action" href="javascript:void(0)"><i class="ri-logout-box-r-line me-2"></i> Log Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content Body -->
+            <div class="portal-content">
+
+                <!-- ════════════════════ VIEW: DASHBOARD ════════════════════ -->
+                <section id="view-dashboard" class="portal-view">
+                    <!-- Welcome Hero Card with Chapter & Quick Stats (Matching Flutter HomeHeaderSection) -->
+                    <div class="welcome-banner">
+                        <div class="banner-content">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="banner-avatar-wrap">
+                                    <img src="assets/img/default-avatar.svg" alt="Avatar" class="user-display-avatar banner-avatar-img">
+                                    <div class="banner-verified-badge" title="Verified BLF Member">
+                                        <i class="ri-check-line"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h1 class="banner-title mb-1">Welcome, <span class="user-display-name">Leader</span>!</h1>
+                                    <p class="banner-subtitle mb-0">
+                                        <span class="user-display-company fw-semibold text-white">Company</span> &bull; 
+                                        <span id="banner-user-category" class="text-light">Category</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="text-end d-none d-md-block">
+                                    <div class="badge bg-light text-dark px-3 py-2 fw-bold" style="border-radius: 8px;">
+                                        <i class="ri-community-line text-primary me-1"></i> <span class="user-display-chapter" id="banner-chapter-name">Chapter</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-accent-custom py-2 px-3 shadow" data-bs-toggle="modal" data-bs-target="#punchModal">
+                                    <i class="ri-flashlight-line"></i> Quick Punch
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Header Stats Bar (Meetings, Referrals, Revenue) -->
+                        <div class="banner-stats-bar">
+                            <div class="banner-stat-box">
+                                <div class="banner-stat-value" id="top-stat-meetings">0</div>
+                                <div class="banner-stat-label">Meetings</div>
+                            </div>
+                            <div class="border-end border-white opacity-25" style="height: 28px;"></div>
+                            <div class="banner-stat-box">
+                                <div class="banner-stat-value" id="top-stat-referrals">0</div>
+                                <div class="banner-stat-label">Referrals</div>
+                            </div>
+                            <div class="border-end border-white opacity-25" style="height: 28px;"></div>
+                            <div class="banner-stat-box">
+                                <div class="banner-stat-value" id="top-stat-revenue">₹ 0</div>
+                                <div class="banner-stat-label">Revenue Closed</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Chapter Meeting & 1-Click Attendance (with Substitute & Absent Reason) -->
+                    <div class="meeting-card d-none" id="next-meeting-card">
+                        <div class="meeting-info">
+                            <span class="badge bg-light text-dark border mb-1">
+                                <i class="ri-calendar-event-line text-primary"></i> Next Chapter Meeting
+                            </span>
+                            <h4 id="meeting-title">Weekly Chapter Meeting</h4>
+                            <div class="meeting-details-row">
+                                <span><i class="ri-calendar-line text-primary"></i> <strong id="meeting-date">-</strong></span>
+                                <span><i class="ri-time-line text-primary"></i> <strong id="meeting-time">07:30 AM</strong></span>
+                                <span><i class="ri-map-pin-line text-primary"></i> <strong id="meeting-venue">Meeting Hall</strong></span>
+                            </div>
+                        </div>
+                        <div class="attendance-actions flex-wrap">
+                            <span id="attendance-current-status" class="badge bg-light text-muted border px-3 py-2">Status: Unconfirmed</span>
+                            <button class="btn btn-success btn-sm px-3" id="btn-attend-present">
+                                <i class="ri-checkbox-circle-line me-1"></i> I'm Attending
+                            </button>
+                            <button class="btn btn-warning btn-sm px-3 text-dark fw-bold" id="btn-attend-substitute">
+                                <i class="ri-user-add-line me-1"></i> Substitute
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm px-3" id="btn-attend-absent">
+                                <i class="ri-close-circle-line me-1"></i> Cannot Attend
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Business Performance (Matching Flutter TimePeriodSection 6 Punch-KPI Grid) -->
+                    <div class="performance-card">
+                        <div class="card-header-custom">
+                            <div class="card-title-custom">
+                                <i class="ri-insights-fill text-primary" style="font-size: 22px;"></i>
+                                Business Performance
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <div class="period-buttons">
+                                    <button class="period-btn active" data-period="3">3 Months</button>
+                                    <button class="period-btn" data-period="6">6 Months</button>
+                                    <button class="period-btn" data-period="12">12 Months</button>
+                                </div>
+                                <select id="perf-month-select" class="form-select form-select-sm" style="width: auto; font-size: 13px; font-weight: 600;">
+                                    <option value="">Month Filter (All)</option>
+                                    <option value="01">Jan</option>
+                                    <option value="02">Feb</option>
+                                    <option value="03">Mar</option>
+                                    <option value="04">Apr</option>
+                                    <option value="05">May</option>
+                                    <option value="06">Jun</option>
+                                    <option value="07">Jul</option>
+                                    <option value="08">Aug</option>
+                                    <option value="09">Sep</option>
+                                    <option value="10">Oct</option>
+                                    <option value="11">Nov</option>
+                                    <option value="12">Dec</option>
+                                </select>
+                                <button id="btn-clear-month-filter" class="btn btn-outline-danger btn-sm d-none" style="font-size: 12px;">
+                                    <i class="ri-close-line"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 6 Punch-Themed KPI Cards (Matching Flutter TimePeriodSection) -->
+                        <div class="punch-kpi-grid">
+                            <!-- Card 1: BAC GIVEN -->
+                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('tyfcb');">
+                                <div>
+                                    <div class="punch-kpi-title">BAC GIVEN</div>
+                                    <div class="punch-kpi-count" id="kpi-bac-given-count">0</div>
+                                    <div class="punch-kpi-amount" id="kpi-bac-given-amount">₹ 0</div>
+                                    <div class="punch-kpi-subtitle">Thank You notes passed</div>
+                                </div>
+                                <div class="punch-kpi-icon-box" style="background: #DEF7EC; color: #047857;">
+                                    <i class="ri-hand-heart-line"></i>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: BAC RECEIVED -->
+                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('tyfcb');">
+                                <div>
+                                    <div class="punch-kpi-title">BAC RECEIVED</div>
+                                    <div class="punch-kpi-count" id="kpi-bac-received-count">0</div>
+                                    <div class="punch-kpi-amount" id="kpi-bac-received-amount">₹ 0</div>
+                                    <div class="punch-kpi-subtitle">Revenue received from network</div>
+                                </div>
+                                <div class="punch-kpi-icon-box" style="background: #E0F2FE; color: #0284C7;">
+                                    <i class="ri-shake-hands-line"></i>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: REFERRAL GIVEN -->
+                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('referrals-given');">
+                                <div>
+                                    <div class="punch-kpi-title">REFERRAL GIVEN</div>
+                                    <div class="punch-kpi-count text-primary" id="kpi-ref-given-total">0</div>
+                                    <div class="punch-kpi-subtitle fw-semibold" id="kpi-ref-given-sub">Inside: 0 | Outside: 0</div>
+                                </div>
+                                <div class="punch-kpi-icon-box" style="background: #E0E7FF; color: #4338CA;">
+                                    <i class="ri-arrow-right-up-line"></i>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: REFERRAL RECEIVED -->
+                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('referrals-received');">
+                                <div>
+                                    <div class="punch-kpi-title">REFERRAL RECEIVED</div>
+                                    <div class="punch-kpi-count" style="color: #6366F1;" id="kpi-ref-received-count">0</div>
+                                    <div class="punch-kpi-subtitle">Qualified leads passed to you</div>
+                                </div>
+                                <div class="punch-kpi-icon-box" style="background: #EDE9FE; color: #7C3AED;">
+                                    <i class="ri-arrow-left-down-line"></i>
+                                </div>
+                            </div>
+
+                            <!-- Card 5: P2P MEETINGS -->
+                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('meetings');">
+                                <div>
+                                    <div class="punch-kpi-title">P2P MEETINGS</div>
+                                    <div class="punch-kpi-count text-dark" id="kpi-p2p-count">0</div>
+                                    <div class="punch-kpi-subtitle">1-to-1 business discussions</div>
+                                </div>
+                                <div class="punch-kpi-icon-box" style="background: #FEF3C7; color: #B45309;">
+                                    <i class="ri-user-shared-line"></i>
+                                </div>
+                            </div>
+
+                            <!-- Card 6: VISITORS & APPRECIATION -->
+                            <div class="punch-kpi-card" onclick="App.openPunchModal('visitor');">
+                                <div>
+                                    <div class="punch-kpi-title">VISITORS BROUGHT</div>
+                                    <div class="punch-kpi-count text-warning" id="kpi-visitors-count">0</div>
+                                    <div class="punch-kpi-subtitle">Prospective members invited</div>
+                                </div>
+                                <div class="punch-kpi-icon-box" style="background: #FEE2E2; color: #DC2626;">
+                                    <i class="ri-group-line"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Punch Slips Launchpad -->
+                    <div class="section-title mb-3 fw-bold" style="font-size: 18px;">
+                        <i class="ri-apps-2-line text-primary me-1"></i> Quick Punch Slips
+                    </div>
+                    <div class="quick-punch-grid">
+                        <div class="quick-punch-item" onclick="App.openPunchModal('referral')">
+                            <div class="quick-punch-icon"><i class="ri-send-plane-fill"></i></div>
+                            <strong>Referral</strong>
+                            <p>Give Inside / Outside referral</p>
+                        </div>
+                        <div class="quick-punch-item" onclick="App.openPunchModal('meeting')">
+                            <div class="quick-punch-icon"><i class="ri-user-voice-fill"></i></div>
+                            <strong>1-to-1 Meeting</strong>
+                            <p>Log P2P business meeting</p>
+                        </div>
+                        <div class="quick-punch-item" onclick="App.openPunchModal('tyfcb')">
+                            <div class="quick-punch-icon"><i class="ri-hand-coin-fill"></i></div>
+                            <strong>TYFCB Note</strong>
+                            <p>Thank for closed revenue</p>
+                        </div>
+                        <div class="quick-punch-item" onclick="App.openPunchModal('visitor')">
+                            <div class="quick-punch-icon"><i class="ri-user-add-fill"></i></div>
+                            <strong>Register Visitor</strong>
+                            <p>Invite prospective member</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════ VIEW: SLIPS & HISTORY ════════════════════ -->
+                <section id="view-slips-history" class="portal-view d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                        <div>
+                            <h2 class="fw-bold" style="font-size: 24px;">My Slips & Business Ledger</h2>
+                            <p class="text-muted mb-0" style="font-size: 14px;">Track all referrals given, received, meetings, and revenue closed.</p>
+                        </div>
+                        <button class="btn btn-primary-custom btn-sm py-2 px-3" data-bs-toggle="modal" data-bs-target="#punchModal">
+                            <i class="ri-add-line"></i> New Slip
+                        </button>
+                    </div>
+
+                    <!-- Slips Tabs -->
+                    <ul class="nav nav-pills mb-3 border-bottom pb-2" id="slipsTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-ref-given-btn" data-bs-toggle="pill" data-bs-target="#tab-ref-given" type="button" role="tab">
+                                <i class="ri-share-forward-line me-1"></i> Referrals Given
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-ref-received-btn" data-bs-toggle="pill" data-bs-target="#tab-ref-received" type="button" role="tab">
+                                <i class="ri-inbox-archive-line me-1"></i> Referrals Received
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-meetings-btn" data-bs-toggle="pill" data-bs-target="#tab-meetings" type="button" role="tab">
+                                <i class="ri-user-shared-line me-1"></i> 1-to-1 Meetings
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-tyfcb-btn" data-bs-toggle="pill" data-bs-target="#tab-tyfcb" type="button" role="tab">
+                                <i class="ri-money-dollar-circle-line me-1"></i> TYFCB Notes
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="slipsTabsContent">
+                        <!-- Referrals Given Tab -->
+                        <div class="tab-pane fade show active" id="tab-ref-given" role="tabpanel">
+                            <div class="custom-table-container">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Given To</th>
+                                            <th>Client Details</th>
+                                            <th>Type</th>
+                                            <th>Remarks</th>
+                                            <th>Status</th>
+                                            <th>Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-referrals-given-body">
+                                        <tr><td colspan="7" class="text-center text-muted py-4">Loading referrals...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Referrals Received Tab -->
+                        <div class="tab-pane fade" id="tab-ref-received" role="tabpanel">
+                            <div class="custom-table-container">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Received From</th>
+                                            <th>Client Details</th>
+                                            <th>Remarks</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                            <th>Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-referrals-received-body">
+                                        <tr><td colspan="7" class="text-center text-muted py-4">Loading received referrals...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 1-to-1 Meetings Tab (Matching Flutter P2PScreen Dual Sub-Tabs) -->
+                        <div class="tab-pane fade" id="tab-meetings" role="tabpanel">
+                            <!-- Dual Sub-Pills -->
+                            <div class="d-flex gap-2 mb-3">
+                                <button class="btn btn-sm btn-outline-primary active" id="subtab-meetings-with-me" onclick="App.toggleMeetingSubTab('with_me')">
+                                    <i class="ri-user-received-line me-1"></i> Logged with Me (<span id="count-meetings-with-me">0</span>)
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" id="subtab-meetings-by-me" onclick="App.toggleMeetingSubTab('by_me')">
+                                    <i class="ri-user-shared-line me-1"></i> Logged by Me (<span id="count-meetings-by-me">0</span>)
+                                </button>
+                            </div>
+                            <div class="custom-table-container">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Meeting Partner</th>
+                                            <th>Location</th>
+                                            <th>Discussion Topics</th>
+                                            <th>Status</th>
+                                            <th>Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-meetings-body">
+                                        <tr><td colspan="6" class="text-center text-muted py-4">Loading meetings...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TYFCB / BAC Notes Tab (Matching Flutter TestimonialsPage Dual Sub-Tabs) -->
+                        <div class="tab-pane fade" id="tab-tyfcb" role="tabpanel">
+                            <!-- Dual Sub-Pills -->
+                            <div class="d-flex gap-2 mb-3">
+                                <button class="btn btn-sm btn-outline-primary active" id="subtab-tyfcb-given" onclick="App.toggleTyfcbSubTab('given')">
+                                    <i class="ri-hand-heart-line me-1"></i> Given (<span id="count-tyfcb-given">0</span>)
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" id="subtab-tyfcb-received" onclick="App.toggleTyfcbSubTab('received')">
+                                    <i class="ri-shake-hands-line me-1"></i> Received (<span id="count-tyfcb-received">0</span>)
+                                </button>
+                            </div>
+                            <div class="custom-table-container">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th id="tyfcb-partner-header">Given To</th>
+                                            <th>Amount (₹)</th>
+                                            <th>Business Type</th>
+                                            <th>Remarks</th>
+                                            <th>Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-tyfcb-body">
+                                        <tr><td colspan="6" class="text-center text-muted py-4">Loading TYFCB notes...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════ VIEW: VISITORS MANAGEMENT (Matching Flutter VisitorsView) ════════════════════ -->
+                <section id="view-visitors" class="portal-view d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                        <div>
+                            <h2 class="fw-bold" style="font-size: 24px;">Visitors Management</h2>
+                            <p class="text-muted mb-0" style="font-size: 14px;">Invite prospective business leaders and manage your chapter visitors roster.</p>
+                        </div>
+                        <button class="btn btn-primary-custom btn-sm py-2 px-3" onclick="document.getElementById('pill-visitor-invite-tab').click()">
+                            <i class="ri-user-add-line me-1"></i> Invite New Visitor
+                        </button>
+                    </div>
+
+                    <!-- Visitors Tabs: Invite vs Visitors List -->
+                    <ul class="nav nav-pills mb-4" id="visitorMainTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pill-visitor-list-tab" data-bs-toggle="pill" data-bs-target="#pane-visitor-list" type="button" role="tab">
+                                <i class="ri-list-check me-1"></i> My Visitors List (<span id="visitor-count-badge">0</span>)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pill-visitor-invite-tab" data-bs-toggle="pill" data-bs-target="#pane-visitor-invite" type="button" role="tab">
+                                <i class="ri-mail-send-line me-1"></i> Invite / Register Visitor
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="visitorMainTabsContent">
+                        <!-- Tab 1: Visitors List -->
+                        <div class="tab-pane fade show active" id="pane-visitor-list" role="tabpanel">
+                            <div class="custom-table-container">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Visitor Name</th>
+                                            <th>Company & Category</th>
+                                            <th>Contact</th>
+                                            <th>Status</th>
+                                            <th>Follow-up</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-visitors-body">
+                                        <tr><td colspan="6" class="text-center text-muted py-4">Loading your visitors list...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Invite / Register Visitor Form -->
+                        <div class="tab-pane fade" id="pane-visitor-invite" role="tabpanel">
+                            <div class="bg-white border rounded-3 p-4 shadow-sm" style="max-width: 800px;">
+                                <h5 class="fw-bold mb-3 border-bottom pb-2">
+                                    <i class="ri-user-star-line text-primary me-1"></i> Register & Invite Guest
+                                </h5>
+                                <form id="form-invite-page-visitor">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Visitor Full Name <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="inv-vis-name" placeholder="e.g. Ramesh Patel" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Company / Business Name <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="inv-vis-company" placeholder="e.g. Apex Engineering Ltd" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Business Category</label>
+                                            <input type="text" class="form-control" id="inv-vis-category" placeholder="e.g. Industrial Automation">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Mobile Phone <span class="text-danger">*</span></label>
+                                            <input type="tel" class="form-control" id="inv-vis-phone" placeholder="e.g. 9876543210" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Email Address</label>
+                                            <input type="email" class="form-control" id="inv-vis-email" placeholder="e.g. ramesh@apex.com">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Visit Date <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="inv-vis-date" required>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-success" id="btn-generate-wa-invite">
+                                            <i class="ri-whatsapp-line me-1"></i> Send WhatsApp Invitation
+                                        </button>
+                                        <button type="submit" class="btn btn-primary-custom px-4">
+                                            <i class="ri-check-line me-1"></i> Register Visitor
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════ VIEW: MEMBER DIRECTORY ════════════════════ -->
+                <section id="view-directory" class="portal-view d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                        <div>
+                            <h2 class="fw-bold" style="font-size: 24px;">Member Directory</h2>
+                            <p class="text-muted mb-0" style="font-size: 14px;">Connect with fellow BLF leaders across all chapters.</p>
+                        </div>
+                        <div style="min-width: 300px;">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="ri-search-line"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="directory-search-input" placeholder="Search by name, company, or category...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="member-grid" id="directory-grid">
+                        <div class="text-center text-muted py-5">Loading directory...</div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════ VIEW: EVENTS & NOTICES (Matching Flutter NotificationScreen) ════════════════════ -->
+                <section id="view-events" class="portal-view d-none">
+                    <div class="mb-4">
+                        <h2 class="fw-bold" style="font-size: 24px;">Events, Conclaves & Notices</h2>
+                        <p class="text-muted mb-0" style="font-size: 14px;">Official BLF conclaves, national summits, training workshops, and chapter notices.</p>
+                    </div>
+
+                    <div class="row g-4" id="events-grid">
+                        <div class="col-12 text-center text-muted py-5">Loading events and notices...</div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════ VIEW: CHAPTERS & GROUPS (Matching Flutter Groups_View) ════════════════════ -->
+                <section id="view-groups" class="portal-view d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                        <div>
+                            <h2 class="fw-bold" style="font-size: 24px;">BLF Chapters & Leadership</h2>
+                            <p class="text-muted mb-0" style="font-size: 14px;">Browse active chapters across regions, meeting timings, venues, and leadership teams.</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4" id="groups-grid">
+                        <div class="col-12 text-center text-muted py-5">Loading chapters...</div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════ VIEW: MEDIA GALLERY (Matching Flutter GalleryView) ════════════════════ -->
+                <section id="view-gallery" class="portal-view d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                        <div>
+                            <h2 class="fw-bold" style="font-size: 24px;">Media Gallery</h2>
+                            <p class="text-muted mb-0" style="font-size: 14px;">Visual memories from weekly chapter meetings, national conclaves, and award nights.</p>
+                        </div>
+                        <div>
+                            <label for="gallery-upload-input" class="btn btn-primary-custom btn-sm py-2 px-3" style="cursor: pointer;">
+                                <i class="ri-upload-cloud-line me-1"></i> Upload Photo
+                            </label>
+                            <input type="file" id="gallery-upload-input" accept="image/*" class="d-none">
+                        </div>
+                    </div>
+
+                    <div class="row g-3" id="gallery-grid">
+                        <div class="col-12 text-center text-muted py-5">Loading media gallery...</div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════ VIEW: MEMBERSHIP & VALIDITY ════════════════════ -->
+                <section id="view-membership" class="portal-view d-none">
+                    <div class="mb-4">
+                        <h2 class="fw-bold" style="font-size: 24px;">Membership Validity & Subscription History</h2>
+                        <p class="text-muted mb-0" style="font-size: 14px;">Detailed ledger of your annual BLF membership status and renewal terms.</p>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-3">
+                            <div class="p-3 bg-white border rounded text-center">
+                                <div class="text-muted small">Joining Date</div>
+                                <div class="fw-bold fs-5 text-dark mt-1" id="mem-joining-date">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-white border rounded text-center">
+                                <div class="text-muted small">Expiry Date</div>
+                                <div class="fw-bold fs-5 text-danger mt-1" id="mem-expiry-date">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-white border rounded text-center">
+                                <div class="text-muted small">Time Remaining</div>
+                                <div class="fw-bold fs-5 text-success mt-1" id="mem-days-left">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-white border rounded text-center">
+                                <div class="text-muted small">Total Terms Completed</div>
+                                <div class="fw-bold fs-5 text-primary mt-1" id="mem-total-terms">1</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="custom-table-container">
+                        <div class="p-3 border-bottom fw-bold" style="font-size: 15px;">
+                            <i class="ri-history-line text-primary me-1"></i> Official Subscription Audit Trail (`user_subscriptions`)
+                        </div>
+                        <table class="table table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Term</th>
+                                    <th>Event</th>
+                                    <th>Validity Period</th>
+                                    <th>Recorded Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membership-history-body">
+                                <tr><td colspan="4" class="text-center text-muted py-4">Loading subscription ledger...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ════════════════════ VIEW: PROFILE & SETTINGS ════════════════════ -->
+                <section id="view-profile" class="portal-view d-none">
+                    <div class="mb-4">
+                        <h2 class="fw-bold" style="font-size: 24px;">Profile & Account Settings</h2>
+                        <p class="text-muted mb-0" style="font-size: 14px;">Manage your business details, contact info, and security credentials.</p>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="bg-white border rounded-3 p-4 shadow-sm mb-4">
+                                <!-- Avatar Photo Upload Box (Matching Flutter ProfileView) -->
+                                <div class="d-flex align-items-center gap-4 mb-4 pb-3 border-bottom">
+                                    <div class="position-relative">
+                                        <img src="assets/img/default-avatar.svg" alt="Profile Avatar" class="user-display-avatar rounded-circle border shadow-sm" style="width: 80px; height: 80px; object-fit: cover;">
+                                        <label for="profile-avatar-input" class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; cursor: pointer;" title="Change Profile Photo">
+                                            <i class="ri-camera-line" style="font-size: 14px;"></i>
+                                        </label>
+                                        <input type="file" id="profile-avatar-input" accept="image/*" class="d-none">
+                                    </div>
+                                    <div>
+                                        <h5 class="fw-bold mb-1 user-display-name">Member Name</h5>
+                                        <p class="text-muted small mb-1"><span class="user-display-company">Company</span> &bull; <span class="badge bg-light text-primary border"><i class="ri-checkbox-circle-fill text-primary"></i> Verified BLF Member</span></p>
+                                        <small class="text-muted">Click the camera icon to upload a new profile picture (JPG, PNG, WebP up to 5MB).</small>
+                                    </div>
+                                </div>
+
+                                <h5 class="fw-bold mb-3 border-bottom pb-2">Business & Contact Profile</h5>
+                                <form id="form-profile">
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Full Name</label>
+                                            <input type="text" class="form-control" id="profile-name" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Company / Business Name</label>
+                                            <input type="text" class="form-control" id="profile-company">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Business Category</label>
+                                            <input type="text" class="form-control" id="profile-category">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Contact Number / WhatsApp</label>
+                                            <input type="text" class="form-control" id="profile-phone">
+                                        </div>
+                                        <div class="col-md-12">
+                                            <label class="form-label small fw-bold">Email Address</label>
+                                            <input type="email" class="form-control" id="profile-email" readonly disabled style="background:#F8FAFC;">
+                                        </div>
+                                        <div class="col-md-12">
+                                            <label class="form-label small fw-bold">Business Address</label>
+                                            <input type="text" class="form-control" id="profile-address">
+                                        </div>
+                                        <div class="col-md-12">
+                                            <label class="form-label small fw-bold">About / Business Bio</label>
+                                            <textarea class="form-control" id="profile-bio" rows="3"></textarea>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary-custom">Save Profile Changes</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <!-- Change Password Card -->
+                            <div class="bg-white border rounded-3 p-4 shadow-sm">
+                                <h5 class="fw-bold mb-3 border-bottom pb-2">Change Password</h5>
+                                <form id="form-change-password">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Current Password</label>
+                                        <input type="password" class="form-control" id="old-password" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">New Password</label>
+                                        <input type="password" class="form-control" id="new-password" required minlength="6">
+                                    </div>
+                                    <button type="submit" class="btn btn-outline-dark w-100">Update Password</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ─── UNIFIED PUNCH SLIPS MODAL ────────────────────────────────────── -->
+    <div class="modal fade" id="punchModal" tabindex="-1" aria-labelledby="punchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="punchModalLabel">
+                        <i class="ri-flashlight-line text-warning me-1"></i> Punch Business Slip
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <ul class="nav nav-pills nav-justified mb-4" id="punchPills" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pill-punch-referral" data-bs-toggle="pill" data-bs-target="#pane-punch-referral" type="button" role="tab">
+                                <i class="ri-share-forward-line me-1"></i> Referral
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pill-punch-meeting" data-bs-toggle="pill" data-bs-target="#pane-punch-meeting" type="button" role="tab">
+                                <i class="ri-user-shared-line me-1"></i> 1-to-1 Meeting
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pill-punch-tyfcb" data-bs-toggle="pill" data-bs-target="#pane-punch-tyfcb" type="button" role="tab">
+                                <i class="ri-money-dollar-circle-line me-1"></i> TYFCB (Revenue)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pill-punch-visitor" data-bs-toggle="pill" data-bs-target="#pane-punch-visitor" type="button" role="tab">
+                                <i class="ri-user-add-line me-1"></i> Visitor
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="punchPillsContent">
+                        <!-- Referral Slip Form -->
+                        <div class="tab-pane fade show active" id="pane-punch-referral" role="tabpanel">
+                            <form id="form-punch-referral">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Select BLF Member <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="punch-ref-partner" required>
+                                            <option value="">Loading members...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold d-block">Referral Type</label>
+                                        <div class="btn-group w-100" role="group">
+                                            <input type="radio" class="btn-check" name="ref-type" id="ref-inside" value="Inside" checked>
+                                            <label class="btn btn-outline-primary" for="ref-inside">Inside</label>
+                                            <input type="radio" class="btn-check" name="ref-type" id="ref-outside" value="Outside">
+                                            <label class="btn btn-outline-primary" for="ref-outside">Outside</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Prospect / Client Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="punch-ref-name" required placeholder="e.g. Ramesh Patel">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Prospect Phone Number <span class="text-danger">*</span></label>
+                                        <input type="tel" class="form-control" id="punch-ref-phone" required placeholder="e.g. 9876543210">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Prospect Email</label>
+                                        <input type="email" class="form-control" id="punch-ref-email" placeholder="client@example.com">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Urgency / Rating (1 to 5 Stars)</label>
+                                        <select class="form-select" id="punch-ref-urgency">
+                                            <option value="5">⭐⭐⭐⭐⭐ Hot (Immediate call needed)</option>
+                                            <option value="4">⭐⭐⭐⭐ Warm</option>
+                                            <option value="3" selected>⭐⭐⭐ Standard</option>
+                                            <option value="2">⭐⭐ Casual enquiry</option>
+                                            <option value="1">⭐ Cold</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Address / Location</label>
+                                        <input type="text" class="form-control" id="punch-ref-address" placeholder="City, Area">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Notes / Requirements</label>
+                                        <textarea class="form-control" id="punch-ref-remarks" rows="2" placeholder="Mention project scope, budget, or how to connect"></textarea>
+                                    </div>
+                                    <div class="col-12 text-end mt-4">
+                                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Submit Referral Slip</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- 1-to-1 Meeting Slip Form -->
+                        <div class="tab-pane fade" id="pane-punch-meeting" role="tabpanel">
+                            <form id="form-punch-meeting">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Meeting With (Member) <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="punch-p2p-partner" required>
+                                            <option value="">Loading members...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Meeting Date <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" id="punch-p2p-date" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Meeting Location / Venue</label>
+                                        <input type="text" class="form-control" id="punch-p2p-location" placeholder="e.g. Starbucks, Member Office, or Google Meet">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Discussion Topics & Synergy Points</label>
+                                        <textarea class="form-control" id="punch-p2p-topics" rows="3" placeholder="Key business discussion points, synergies, and how you can help each other"></textarea>
+                                    </div>
+                                    <div class="col-12 text-end mt-4">
+                                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Record 1-to-1 Meeting</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- TYFCB Slip Form -->
+                        <div class="tab-pane fade" id="pane-punch-tyfcb" role="tabpanel">
+                            <form id="form-punch-tyfcb">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Thank You To (Member) <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="punch-tyfcb-partner" required>
+                                            <option value="">Loading members...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Closed Revenue Amount (₹) <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" class="form-control fw-bold text-success" id="punch-tyfcb-amount" required placeholder="e.g. 50000">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Business Type</label>
+                                        <select class="form-select" id="punch-tyfcb-type">
+                                            <option value="New Business" selected>New Business</option>
+                                            <option value="Repeat Business">Repeat Business</option>
+                                            <option value="3rd Party Referral">3rd Party Referral</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Remarks / Gratitude Note</label>
+                                        <input type="text" class="form-control" id="punch-tyfcb-remarks" placeholder="Brief note on transaction">
+                                    </div>
+                                    <div class="col-12 text-end mt-4">
+                                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Submit TYFCB Note</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Visitor Registration Slip Form -->
+                        <div class="tab-pane fade" id="pane-punch-visitor" role="tabpanel">
+                            <form id="form-punch-visitor">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Visitor Full Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="punch-vis-name" required placeholder="e.g. Ankit Sharma">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Visitor Company</label>
+                                        <input type="text" class="form-control" id="punch-vis-company" placeholder="e.g. Sharma Infotech">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Business Category</label>
+                                        <input type="text" class="form-control" id="punch-vis-category" placeholder="e.g. Real Estate, Solar">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Visitor Phone <span class="text-danger">*</span></label>
+                                        <input type="tel" class="form-control" id="punch-vis-phone" required placeholder="e.g. 9876543210">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Visitor Email</label>
+                                        <input type="email" class="form-control" id="punch-vis-email" placeholder="visitor@company.com">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Expected Meeting Date</label>
+                                        <input type="date" class="form-control" id="punch-vis-date">
+                                    </div>
+                                    <div class="col-12 text-end mt-4">
+                                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Register Visitor</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── UPDATE REFERRAL STATUS MODAL ─────────────────────────────────── -->
+    <div class="modal fade" id="updateReferralModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" style="font-size: 16px;">Update Referral Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="modal-update-ref-id">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Current Status</label>
+                        <select class="form-select" id="modal-update-ref-status">
+                            <option value="0">Pending / In Progress</option>
+                            <option value="1">Closed / Business Won ✅</option>
+                            <option value="2">Not Connected / Cold</option>
+                        </select>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary-custom btn-sm ms-2" onclick="App.submitReferralStatusUpdate()">Save Update</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── ABSENT REASON MODAL (Matching Flutter _showAbsentDialog) ────── -->
+    <div class="modal fade" id="absentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-danger" style="font-size: 16px;">
+                        <i class="ri-close-circle-line me-1"></i> Absent Reason
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small">Please state the reason why you cannot attend the upcoming chapter meeting.</p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Add Reason <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="absent-reason-input" rows="3" placeholder="e.g. Out of station for business client meeting" required></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger btn-sm px-3 ms-2" id="btn-confirm-absent">Submit Absence</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── SUBSTITUTE PERSON MODAL (Matching Flutter _showSubstituteDialog) ── -->
+    <div class="modal fade" id="substituteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" style="font-size: 16px; color: #B45309;">
+                        <i class="ri-user-add-line me-1"></i> Substitute Person
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small">Enter the full name and contact of the representative attending in your place.</p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Substitute Person Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="substitute-name-input" placeholder="e.g. Rajesh Kumar (Business Partner)" required>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-warning btn-sm px-3 ms-2 text-dark fw-bold" id="btn-confirm-substitute">Submit Substitute</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── SHARE SLIP VOUCHER MODAL (Matching Flutter slip_png_exporter.dart) ── -->
+    <div class="modal fade" id="shareSlipModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="ri-share-forward-line text-primary me-1"></i> Share Slip Voucher
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <!-- Branded Slip Card Preview -->
+                    <div id="slip-voucher-card" class="p-4 border rounded-3 mb-3 text-start shadow-sm" style="background: linear-gradient(135deg, #F8FAFC 0%, #FFFFFF 100%); border-left: 5px solid var(--primary) !important;">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                            <div class="fw-bold text-primary" style="font-size: 15px;">
+                                <i class="ri-shield-star-fill text-warning me-1"></i> Business Leaders Forum
+                            </div>
+                            <span class="badge bg-primary px-2 py-1" id="voucher-type-badge">REFERRAL SLIP</span>
+                        </div>
+                        <h5 class="fw-bold mb-1" id="voucher-partner-name">Partner Name</h5>
+                        <p class="text-muted small mb-2" id="voucher-date-label">Date: -</p>
+                        <div class="p-3 bg-light rounded-2 border my-2 small" id="voucher-content-details">
+                            <!-- Dynamic Details -->
+                        </div>
+                        <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center text-muted" style="font-size: 11px;">
+                            <span>Passed via BLF Member Network</span>
+                            <strong class="user-display-name">Member</strong>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-2 mt-3">
+                        <a id="btn-share-slip-whatsapp" href="#" target="_blank" class="btn btn-success px-3">
+                            <i class="ri-whatsapp-line me-1"></i> Share to WhatsApp
+                        </a>
+                        <button type="button" class="btn btn-outline-dark px-3" onclick="App.copySlipText()">
+                            <i class="ri-file-copy-line me-1"></i> Copy Slip Text
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container-custom" id="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Pre-fill today's date in date pickers
+            const today = new Date().toISOString().split('T')[0];
+            const p2pDate = document.getElementById('punch-p2p-date');
+            const visDate = document.getElementById('punch-vis-date');
+            if (p2pDate) p2pDate.value = today;
+            if (visDate) visDate.value = today;
+
+            // Helper to open modal directly to specific tab
+            window.App.openPunchModal = function (tabName) {
+                const modal = new bootstrap.Modal(document.getElementById('punchModal'));
+                modal.show();
+                const triggerEl = document.getElementById('pill-punch-' + tabName);
+                if (triggerEl) {
+                    bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+                }
+            };
+
+            // Mobile sidebar toggle
+            document.getElementById('sidebarToggleBtn')?.addEventListener('click', function () {
+                document.getElementById('portalSidebar')?.classList.toggle('show');
+            });
+
+            // Initialize App
+            window.App.init();
+        });
+    </script>
+</body>
+</html>

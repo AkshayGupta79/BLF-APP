@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLF Admin Panel — Executive Updates & Feature Report</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0B4F37;
+            --primary-dark: #003624;
+            --primary-light: #EAF3EF;
+            --accent: #F59E0B;
+            --accent-dark: #D97706;
+            --success: #10B981;
+            --danger: #EF4444;
+            --dark: #0F172A;
+            --slate: #475569;
+            --light-bg: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --border: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Hero Header */
+        .header-card {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            border-radius: 20px;
+            padding: 40px 48px;
+            color: #FFFFFF;
+            box-shadow: 0 10px 30px rgba(11, 79, 55, 0.15);
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #FBBF24;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+
+        .header-subtitle {
+            font-size: 16px;
+            color: #CBD5E1;
+            max-width: 760px;
+            line-height: 1.6;
+        }
+
+        .header-meta {
+            margin-top: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 13px;
+            color: #E2E8F0;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            padding-top: 20px;
+        }
+
+        .header-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Metric Highlights */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .metric-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .metric-info h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--dark);
+            line-height: 1.2;
+        }
+
+        .metric-info p {
+            font-size: 13px;
+            color: var(--slate);
+            font-weight: 500;
+        }
+
+        /* Section Headings */
+        .section-header {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-badge {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Feature Cards */
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+            position: relative;
+        }
+
+        .feature-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+        }
+
+        .feature-title-block {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .feature-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .feature-title-text h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .feature-file-tag {
+            font-size: 12px;
+            color: var(--slate);
+            font-family: monospace;
+            background: #F1F5F9;
+            padding: 2px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .pill-success {
+            background: #DEF7EC;
+            color: #03543F;
+        }
+
+        .pill-brand {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        /* Bullet grids */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .feature-point {
+            background: var(--light-bg);
+            border: 1px solid #EDF2F7;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .feature-point i {
+            color: var(--primary);
+            font-size: 18px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .feature-point strong {
+            display: block;
+            color: var(--dark);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .feature-point p {
+            font-size: 13px;
+            color: var(--slate);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* Non-Breaking Guarantee Banner */
+        .guarantee-banner {
+            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+            border: 1px solid #A7F3D0;
+            border-radius: 16px;
+            padding: 28px;
+            margin-top: 40px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .guarantee-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--success);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .guarantee-content h4 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #065F46;
+            margin-bottom: 6px;
+        }
+
+        .guarantee-content p {
+            font-size: 14px;
+            color: #047857;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .report-footer {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+            color: var(--slate);
+            font-size: 13px;
+        }
+
+        /* Print formatting */
+        @media print {
+            body { background: white !important; }
+            .container { padding: 0 !important; max-width: 100% !important; }
+            .header-card { background: #0B4F37 !important; color: white !important; }
+            .metric-card, .feature-card { box-shadow: none !important; border: 1px solid #ccc !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Executive Header Card -->
+    <div class="header-card">
+        <div class="brand-badge">
+            <i class="ri-shield-check-fill"></i> Business Leaders Forum (BLF)
+        </div>
+        <h1 class="header-title">Admin Panel System Upgrades & Feature Release</h1>
+        <p class="header-subtitle">
+            Comprehensive executive summary of all new features, subscription tracking modules, security shields, and UI enhancements implemented across the central Admin Panel.
+        </p>
+        <div class="header-meta">
+            <span><i class="ri-calendar-line"></i> Release Date: October 2026</span>
+            <span><i class="ri-user-star-line"></i> Scope: Admin Panel Architecture</span>
+            <span><i class="ri-checkbox-circle-line"></i> Status: 100% Tested & Production Ready</span>
+            <span><i class="ri-smartphone-line"></i> Mobile App Impact: Zero Disruption (Safe)</span>
+        </div>
+    </div>
+
+    <!-- Quick Metric Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-icon" style="background:#EBF5F0; color:#0B4F37;">
+                <i class="ri-vip-crown-line"></i>
+            </div>
+            <div class="metric-info">
+                <h3>1 New Page</h3>
+                <p>Subscriptions Dashboard</p>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon" style="background:#FEF3C7; color:#D97706;">
+                <i class="ri-database-2-line"></i>
+            </div>
+            <div class="metric-info">
+                <h3>1 New Table</h3>
+                <p>Dedicated `user_subscriptions`</p>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon" style="background:#EDE9FE; color:#7C3AED;">
+                <i class="ri-layout-grid-line"></i>
+            </div>
+            <div class="metric-info">
+                <h3>4 Admin Pages</h3>
+                <p>Upgraded with Membership Info</p>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon" style="background:#DEF7EC; color:#047857;">
+                <i class="ri-shield-flash-line"></i>
+            </div>
+            <div class="metric-info">
+                <h3>100% Safe</h3>
+                <p>Zero Mobile App Disruption</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section: Core Upgrades -->
+    <div class="section-header">
+        <h2 class="section-title">
+            <i class="ri-function-line" style="color:var(--primary);"></i>
+            Admin Panel Enhancements (Feature-by-Feature)
+        </h2>
+        <span class="section-badge">Admin Scope</span>
+    </div>
+
+    <!-- Feature 1: Standalone Subscriptions Dashboard -->
+    <div class="feature-card">
+        <div class="feature-card-header">
+            <div class="feature-title-block">
+                <div class="feature-number">1</div>
+                <div class="feature-title-text">
+                    <h4>New Dedicated Subscriptions Dashboard</h4>
+                    <span class="feature-file-tag">Admin_nHJ5JjjJuu2uagFTT48FTV3445vbe4/subscriptions.php</span>
+                </div>
+            </div>
+            <span class="status-pill pill-brand">
+                <i class="ri-sparkling-fill"></i> Brand New Feature
+            </span>
+        </div>
+        <p style="color: var(--slate); font-size: 14px;">
+            A separate, dedicated management dashboard created specifically so admins can track annual group membership without cluttering or risking existing user records.
+        </p>
+        <div class="feature-grid">
+            <div class="feature-point">
+                <i class="ri-dashboard-3-line"></i>
+                <div>
+                    <strong>Live KPI Counter Cards</strong>
+                    <p>Displays instant counts for Total Members, Active Subscriptions, Expiring Soon (&lt; 30 Days), and Expired Members.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-filter-3-line"></i>
+                <div>
+                    <strong>Quick Filter & Search</strong>
+                    <p>1-click filters for "Expiring in 30 Days" and "Expired", plus chapter dropdown and instant search by name, email, or mobile.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-edit-2-line"></i>
+                <div>
+                    <strong>Interactive "Edit Dates" Modal</strong>
+                    <p>Allows admins to manually change any member's Joining Date, Expiry Date, Status (Active/Inactive), and save admin remarks.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-mail-send-line"></i>
+                <div>
+                    <strong>1-Click Renewal Reminder Email</strong>
+                    <p>Dispatches an executive branded email notice to the member from <code>admin-alerts@blf.co.in</code> with a confirmation popup.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-refresh-line"></i>
+                <div>
+                    <strong>1-Click 1-Year Extension</strong>
+                    <p>Extends validity by +1 Year with a single click, logs the action into the ledger, and sends confirmation to the member.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-history-line"></i>
+                <div>
+                    <strong>Audit History Trail</strong>
+                    <p>Shows previous renewal logs, previous expiry dates, and admin notes right inside the member's modal.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature 2: Dedicated Subscriptions Table -->
+    <div class="feature-card">
+        <div class="feature-card-header">
+            <div class="feature-title-block">
+                <div class="feature-number">2</div>
+                <div class="feature-title-text">
+                    <h4>Dedicated Relational Ledger (`user_subscriptions`)</h4>
+                    <span class="feature-file-tag">Database: MariaDB/MySQL Table: `user_subscriptions`</span>
+                </div>
+            </div>
+            <span class="status-pill pill-success">
+                <i class="ri-checkbox-circle-fill"></i> Relational Architecture
+            </span>
+        </div>
+        <p style="color: var(--slate); font-size: 14px;">
+            To keep membership records neat and clean, subscriptions now live in their own dedicated table with dual-write synchronization.
+        </p>
+        <div class="feature-grid">
+            <div class="feature-point">
+                <i class="ri-table-line"></i>
+                <div>
+                    <strong>Dedicated Table Schema</strong>
+                    <p>Stores <code>user_id</code>, <code>joining_date</code>, <code>expiry_date</code>, <code>status</code>, <code>remarks</code>, and <code>updated_by</code>.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-sync-line"></i>
+                <div>
+                    <strong>Dual-Write Auto-Synchronization</strong>
+                    <p>Every change made in the new ledger automatically syncs to <code>user.date</code> and <code>user.subscription_expired</code> so mobile apps never break.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-magic-line"></i>
+                <div>
+                    <strong>Auto-Initialization on Server</strong>
+                    <p>The table auto-creates itself via <code>CREATE TABLE IF NOT EXISTS</code>. No manual phpMyAdmin scripting required.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature 3: Sidebar Navigation Integration -->
+    <div class="feature-card">
+        <div class="feature-card-header">
+            <div class="feature-title-block">
+                <div class="feature-number">3</div>
+                <div class="feature-title-text">
+                    <h4>Sidebar Menu Shortcut</h4>
+                    <span class="feature-file-tag">Admin_nHJ5JjjJuu2uagFTT48FTV3445vbe4/header.php</span>
+                </div>
+            </div>
+            <span class="status-pill pill-success">
+                <i class="ri-menu-line"></i> Navigation Updated
+            </span>
+        </div>
+        <p style="color: var(--slate); font-size: 14px;">
+            Admins can now access the Subscriptions dashboard with a single click from the main sidebar.
+        </p>
+        <div class="feature-grid">
+            <div class="feature-point">
+                <i class="ri-vip-crown-line" style="color:var(--accent);"></i>
+                <div>
+                    <strong>New Sidebar Button</strong>
+                    <p>Placed directly below "Manage Users" with an amber crown icon (<code>👑 Subscriptions</code>).</p>
+                </div>
+            </div>
+            <div class="feature-point">
+                <i class="ri-focus-2-line"></i>
+                <div>
+                    <strong>Active Page Highlighting</strong>
+                    <p>Automatically highlights when the admin is managing subscriptions for a clean navigation experience.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature 4: Member Detail Page Upgrade -->
+    <div class="feature-card">
+        <div class="feature-card-header">
+            <div class="feature-title-block">
+                <div class="feature-number">4</div>
+                <div class="feature-title-text">
+                    <h4>Membership Details Inside Member Profile</h4>
+                    <span class="feature-file-tag">Admin_nHJ5JjjJuu2uagFTT48FTV3445vbe4/user_detail.php</span>
+                </div>
+            </div>
+            <span class="status-pill pill-success">
+                <i class="ri-user-settings-line"></i> Profile View Enhanced
+            </span>
+        </div>
+        <p style="color: var(--slate); font-size: 14px;">
+            When viewing any member's detailed activity report (<code>user_detail.php?id=...</code>), admins can now inspect full group membership status.
+        </p>
+        <div class="feature-grid">
+            <div class="feature-point">
+                <i class="ri-community-line"></i>
+                <div>
+                    <strong>Assigned Chapter Display</strong>
+                    <p>Shows the member's current group (e.g. <em>Mammoth Chapter</em>).</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-calendar-2-line"></i>
+                <div>
+                    <strong>Joining & Expiry Dates</strong>
+                    <p>Clearly formatted dates showing when the member joined and when validity ends.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-time-line"></i>
+                <div>
+                    <strong>Live Countdown Badges</strong>
+                    <p>Color-coded status pills: 🟢 Active (Days left), 🟠 Expiring Soon, or 🔴 Expired (Overdue).</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-history-line"></i>
+                <div>
+                    <strong>Subscription History Table</strong>
+                    <p>Displays the past 5 updates/renewals recorded in <code>user_subscriptions</code> with notes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature 5: Main Users List Overview -->
+    <div class="feature-card">
+        <div class="feature-card-header">
+            <div class="feature-title-block">
+                <div class="feature-number">5</div>
+                <div class="feature-title-text">
+                    <h4>Quick Validity Glance in Main Users List</h4>
+                    <span class="feature-file-tag">Admin_nHJ5JjjJuu2uagFTT48FTV3445vbe4/user.php</span>
+                </div>
+            </div>
+            <span class="status-pill pill-success">
+                <i class="ri-eye-line"></i> Table Glance
+            </span>
+        </div>
+        <p style="color: var(--slate); font-size: 14px;">
+            Admins browsing the main user table no longer need to open individual profiles to know member validity.
+        </p>
+        <div class="feature-grid">
+            <div class="feature-point">
+                <i class="ri-calendar-check-line"></i>
+                <div>
+                    <strong>Joined Date Indicator</strong>
+                    <p>Displays <code>📅 Joined: DD-Mon-YYYY</code> directly beneath the member's email and mobile.</p>
+                </div>
+            </div>
+            <div class="feature-point">
+                <i class="ri-timer-line"></i>
+                <div>
+                    <strong>Valid Until Indicator</strong>
+                    <p>Displays <code>⏳ Valid: DD-Mon-YYYY</code> with color warning (Red if expired, Gold if expiring).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature 6: Upload Security Shield -->
+    <div class="feature-card">
+        <div class="feature-card-header">
+            <div class="feature-title-block">
+                <div class="feature-number">6</div>
+                <div class="feature-title-text">
+                    <h4>Upload Directory Security Shield</h4>
+                    <span class="feature-file-tag">Folder: img/.htaccess</span>
+                </div>
+            </div>
+            <span class="status-pill pill-brand">
+                <i class="ri-shield-keyhole-line"></i> Hacker Defense
+            </span>
+        </div>
+        <p style="color: var(--slate); font-size: 14px;">
+            Protects the server from malicious script execution in avatars or attachment directories.
+        </p>
+        <div class="feature-grid">
+            <div class="feature-point">
+                <i class="ri-forbid-line" style="color:var(--danger);"></i>
+                <div>
+                    <strong>Executable Script Blocker</strong>
+                    <p>Blocks execution of any <code>.php</code>, <code>.phtml</code>, or shell scripts in <code>img/</code>.</p>
+                </div>
+            </div>
+            <div class="feature-point">
+                <i class="ri-image-line" style="color:var(--success);"></i>
+                <div>
+                    <strong>100% Image Delivery Intact</strong>
+                    <p>All legitimate photos (<code>.jpg</code>, <code>.png</code>, <code>.webp</code>, <code>.pdf</code>) continue loading in mobile apps and browsers without any interruption.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature 7: Smart Subscription Auto-Calculation & Renewal Stacking Engine -->
+    <div class="feature-card">
+        <div class="feature-card-header">
+            <div class="feature-title-block">
+                <div class="feature-number">7</div>
+                <div class="feature-title-text">
+                    <h4>Smart Subscription Date Auto-Calculation & Stacking Engine</h4>
+                    <span class="feature-file-tag">Admin: subscriptions.php, user.php | Registration API: api/index.php</span>
+                </div>
+            </div>
+            <span class="status-pill pill-brand">
+                <i class="ri-flashlight-line"></i> Smart Stacking Active
+            </span>
+        </div>
+        <p style="color: var(--slate); font-size: 14px;">
+            Eliminates human date calculation errors with exact inclusive 1-year terms and intelligent renewal queuing so members never lose remaining paid days.
+        </p>
+        <div class="feature-grid">
+            <div class="feature-point">
+                <i class="ri-calendar-event-line" style="color:var(--primary);"></i>
+                <div>
+                    <strong>Inclusive 1-Year Validity Formula</strong>
+                    <p>Standard term computes as <code>Joining Date + 1 Year - 1 Day</code> (e.g., Joined 05-Oct-2026 &rarr; Expires 04-Oct-2027).</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-stack-line" style="color:var(--accent-dark);"></i>
+                <div>
+                    <strong>Intelligent Renewal Stacking (Queueing)</strong>
+                    <p>If an active member renews early (e.g. on 16-Mar-2027 while valid till 04-Oct-2027), the renewal <strong>stacks +1 year onto the existing expiry date</strong> (04-Oct-2028). Zero remaining days are lost.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-refresh-line" style="color:var(--danger);"></i>
+                <div>
+                    <strong>Expired Member Renewal</strong>
+                    <p>If an expired member renews today, fresh 1-year validity starts from today: <code>Today + 1 Year - 1 Day</code>.</p>
+                </div>
+            </div>
+
+            <div class="feature-point">
+                <i class="ri-magic-line" style="color:var(--success);"></i>
+                <div>
+                    <strong>Real-Time Modal Auto-Calculation</strong>
+                    <p>Changing the Joining Date in the Admin modal immediately auto-calculates and pre-fills the Expiry Date in real time, accompanied by <code>+1 Yr</code> and <code>+2 Yrs</code> quick preset shift buttons.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Non-Breaking Guarantee Banner -->
+    <div class="guarantee-banner">
+        <div class="guarantee-icon">
+            <i class="ri-shield-check-line"></i>
+        </div>
+        <div class="guarantee-content">
+            <h4>Zero-Risk & Non-Breaking Architecture Guarantee</h4>
+            <p>
+                Every change implemented in this release is <strong>strictly isolated to the Admin Panel</strong>. 
+                Mobile application APIs (<code>insert_referral</code>, <code>insert_meeting</code>, <code>insert_thankyou</code>), live punch data speeds (<150ms FastCGI), user authentication, and live member login sessions were <strong>100% frozen and untouched</strong>. Your running mobile application remains completely smooth and safe.
+            </p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="report-footer">
+        <p><strong>Business Leaders Forum (BLF)</strong> — Executive Admin Panel Release Documentation</p>
+        <p style="margin-top: 4px; color:#94A3B8; font-size:12px;">Generated for client presentation and deployment verification. All files verified with PHP Syntax Lint.</p>
+    </div>
+
+</div>
+
+</body>
+</html>

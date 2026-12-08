@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Login — Business Leaders Forum (BLF)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="login-body">
+
+    <div class="login-card">
+        <div class="login-brand-logo">
+            <img src="assets/img/logo.jpg" alt="Business Leaders Forum Logo">
+        </div>
+        <div class="text-center">
+            <p class="eyebrow">Synergistic Acceleration</p>
+            <h1 class="login-title">Business Leaders Forum</h1>
+            <p class="login-subtitle">Connect &bull; Collaborate &bull; Grow</p>
+        </div>
+
+        <!-- Dynamic Error Banner -->
+        <div id="error-alert" class="alert alert-danger d-none align-items-center gap-2 py-2 px-3 mb-3" role="alert" style="font-size: 13px; border-radius: 10px;">
+            <i class="ri-error-warning-fill flex-shrink-0" style="font-size: 18px;"></i>
+            <span id="error-message"></span>
+        </div>
+
+        <!-- Dynamic Success / Logout Notice Banner -->
+        <div id="notice-alert" class="alert alert-success d-none align-items-center gap-2 py-2 px-3 mb-3" role="alert" style="font-size: 13px; border-radius: 10px;">
+            <i class="ri-checkbox-circle-fill flex-shrink-0" style="font-size: 18px;"></i>
+            <span id="notice-message"></span>
+        </div>
+
+        <form id="login-form">
+            <div class="mb-3">
+                <label for="email" class="form-label fw-bold" style="font-size: 13px; color: var(--slate);">Registered Email</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0" style="border-color: var(--border); color: var(--slate);">
+                        <i class="ri-mail-line"></i>
+                    </span>
+                    <input type="email" class="form-control border-start-0 ps-0" id="email" placeholder="e.g. member@blf.co.in" required style="border-color: var(--border);">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="password" class="form-label fw-bold mb-0" style="font-size: 13px; color: var(--slate);">Password</label>
+                    <a href="javascript:void(0)" id="btn-forgot-password" class="text-decoration-none" style="font-size: 12px; color: var(--primary); font-weight: 600;">Forgot Password?</a>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0" style="border-color: var(--border); color: var(--slate);">
+                        <i class="ri-lock-line"></i>
+                    </span>
+                    <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="password" placeholder="Enter your password" required style="border-color: var(--border);">
+                    <button class="btn btn-light border border-start-0" type="button" id="toggle-password" style="border-color: var(--border); color: var(--slate);">
+                        <i class="ri-eye-line" id="toggle-password-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4 form-check">
+                <input type="checkbox" class="form-check-input" id="remember-me" checked>
+                <label class="form-check-label" for="remember-me" style="font-size: 13px; color: var(--slate);">Remember my email on this browser</label>
+            </div>
+
+            <button type="submit" id="btn-submit" class="btn btn-primary-custom w-100 justify-content-center py-2" style="font-size: 15px;">
+                <span id="btn-text">Sign In to BLF</span>
+                <span id="btn-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+            </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top text-center" style="font-size: 12px; color: var(--muted);">
+            Business Leaders Forum &bull; Official Member Desktop Portal
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="forgotModalLabel" style="font-size: 16px; font-weight: 700;">
+                        <i class="ri-key-2-line me-1"></i> Reset BLF Password
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p style="font-size: 13px; color: var(--slate);">
+                        Enter your registered BLF email address. We will verify your account and dispatch password reset instructions to your inbox.
+                    </p>
+                    <div id="forgot-alert" class="alert d-none py-2 px-3 mb-3" style="font-size: 13px;"></div>
+                    <form id="forgot-form">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="font-size: 13px;">Registered Email</label>
+                            <input type="email" class="form-control" id="forgot-email" placeholder="name@company.com" required>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" id="btn-send-reset" class="btn btn-primary-custom btn-sm">
+                                <span>Send Reset Instructions</span>
+                                <span class="spinner-border spinner-border-sm d-none" id="forgot-spinner"></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Check if already logged in
+            window.Auth.requireGuest();
+
+            const loginForm = document.getElementById('login-form');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const rememberMe = document.getElementById('remember-me');
+            const errorAlert = document.getElementById('error-alert');
+            const errorMessage = document.getElementById('error-message');
+            const noticeAlert = document.getElementById('notice-alert');
+            const noticeMessage = document.getElementById('notice-message');
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnText = document.getElementById('btn-text');
+            const btnSpinner = document.getElementById('btn-spinner');
+            const togglePassword = document.getElementById('toggle-password');
+            const togglePasswordIcon = document.getElementById('toggle-password-icon');
+
+            // Pre-fill saved email
+            const savedEmail = localStorage.getItem('blf_saved_email');
+            if (savedEmail) {
+                emailInput.value = savedEmail;
+            }
+
+            // Check for logout notice
+            const logoutNotice = sessionStorage.getItem('blf_logout_notice');
+            if (logoutNotice) {
+                noticeMessage.textContent = logoutNotice;
+                noticeAlert.classList.remove('d-none');
+                noticeAlert.classList.add('d-flex');
+                sessionStorage.removeItem('blf_logout_notice');
+            }
+
+            // Toggle password visibility
+            togglePassword.addEventListener('click', function () {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    togglePasswordIcon.className = 'ri-eye-off-line';
+                } else {
+                    passwordInput.type = 'password';
+                    togglePasswordIcon.className = 'ri-eye-line';
+                }
+            });
+
+            // Handle Login Submission
+            loginForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                errorAlert.classList.add('d-none');
+                errorAlert.classList.remove('d-flex');
+                noticeAlert.classList.add('d-none');
+
+                const email = emailInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                btnSubmit.disabled = true;
+                btnText.textContent = 'Verifying...';
+                btnSpinner.classList.remove('d-none');
+
+                try {
+                    const result = await window.Auth.login(email, password);
+
+                    if (result.success) {
+                        btnText.textContent = 'Success! Redirecting...';
+                        const redirectUrl = sessionStorage.getItem('blf_redirect_after_login') || 'index.html';
+                        sessionStorage.removeItem('blf_redirect_after_login');
+                        window.location.href = redirectUrl;
+                    } else {
+                        errorMessage.textContent = result.message;
+                        errorAlert.classList.remove('d-none');
+                        errorAlert.classList.add('d-flex');
+                        btnSubmit.disabled = false;
+                        btnText.textContent = 'Sign In to BLF';
+                        btnSpinner.classList.add('d-none');
+                    }
+                } catch (err) {
+                    errorMessage.textContent = 'Unable to connect to server. Please try again.';
+                    errorAlert.classList.remove('d-none');
+                    errorAlert.classList.add('d-flex');
+                    btnSubmit.disabled = false;
+                    btnText.textContent = 'Sign In to BLF';
+                    btnSpinner.classList.add('d-none');
+                }
+            });
+
+            // Forgot Password Modal Flow
+            const forgotModal = new bootstrap.Modal(document.getElementById('forgotPasswordModal'));
+            const btnForgotPassword = document.getElementById('btn-forgot-password');
+            const forgotForm = document.getElementById('forgot-form');
+            const forgotEmail = document.getElementById('forgot-email');
+            const forgotAlert = document.getElementById('forgot-alert');
+            const btnSendReset = document.getElementById('btn-send-reset');
+            const forgotSpinner = document.getElementById('forgot-spinner');
+
+            btnForgotPassword.addEventListener('click', function () {
+                forgotEmail.value = emailInput.value.trim();
+                forgotAlert.classList.add('d-none');
+                forgotModal.show();
+            });
+
+            forgotForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                forgotAlert.classList.add('d-none');
+                btnSendReset.disabled = true;
+                forgotSpinner.classList.remove('d-none');
+
+                const res = await window.ApiClient.request('forgot_password', {
+                    email: forgotEmail.value.trim()
+                });
+
+                btnSendReset.disabled = false;
+                forgotSpinner.classList.add('d-none');
+
+                if (res && res.status) {
+                    forgotAlert.className = 'alert alert-success py-2 px-3 mb-3';
+                    forgotAlert.textContent = res.message || 'Password reset instructions have been sent to your email.';
+                    forgotAlert.classList.remove('d-none');
+                } else {
+                    forgotAlert.className = 'alert alert-danger py-2 px-3 mb-3';
+                    forgotAlert.textContent = (res && res.message) ? res.message : 'Could not process request. Please check the email entered.';
+                    forgotAlert.classList.remove('d-none');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
