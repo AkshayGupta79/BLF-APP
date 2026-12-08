@@ -13,15 +13,17 @@ key.properties
 **/*.jks
 
 # Runtime Media, Backups, Archives, Logs & DB Dumps
-img/
-live-code/
-_storage_backups/
+/img/*
+!/img/.gitkeep
+/live-code/
+/_storage_backups/
 *.zip
 *.tar
 *.tar.gz
 *.rar
 *.7z
 *.sql
+!database_schema.sql
 *.log
 
 # Legacy / Backup / Debug PHP Clutter
@@ -35,8 +37,10 @@ Admin_nHJ5JjjJuu2uagFTT48FTV3445vbe4/notification-before-fcm.php
 **/assets/js/pages/leaflet-map.init.js
 
 # Composer Dependencies (recreated via `composer install`)
-vendor/
-**/vendor/
+/vendor/
+/Admin_nHJ5JjjJuu2uagFTT48FTV3445vbe4/vendor/
+/OtherPanel_FGH55453w359Z46G654EvF5fgvbh45GjY/vendor/
+/api/vendor/
 
 # OS & IDE Files
 .DS_Store
@@ -47,13 +51,12 @@ Thumbs.db
 *.hprof
 
 # Flutter / Dart / Android / iOS Build Outputs & Caches
-blf-app/.dart_tool/
-blf-app/.packages
-blf-app/.flutter-plugins
-blf-app/.flutter-plugins-dependencies
-blf-app/build/
-**/build/
-**/DerivedData/
+/blf-app/.dart_tool/
+/blf-app/.packages
+/blf-app/.flutter-plugins
+/blf-app/.flutter-plugins-dependencies
+/blf-app/build/
+/blf-app/ios/DerivedData/
 blf-app/android/.gradle/
 blf-app/android/captures/
 blf-app/android/local.properties

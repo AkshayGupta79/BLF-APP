@@ -13,10 +13,6 @@ build/
 /android/local.properties
 /android/*.iml
 /android/.idea/
-**/gradle-wrapper.jar
-**/gradlew
-**/gradlew.bat
-**/gradle.properties
 
 # iOS related
 /ios/Flutter/Flutter.framework
