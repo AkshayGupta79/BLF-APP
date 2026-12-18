@@ -21,10 +21,7 @@ class ImageUtils {
 
       if (picked == null) return null;
 
-      final file = File(picked.path);
-      final sizeInBytes = await file.length();
-
-      return file;
+      return File(picked.path);
     } catch (e) {
       return null;
     }

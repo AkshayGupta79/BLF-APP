@@ -3,13 +3,13 @@ import 'package:blf/app/modules/Community/Groups/Groups_View.dart';
 import 'package:blf/app/modules/Community/Testimonials/TestimonialsPage.dart';
 import 'package:blf/app/modules/Event_view/event_view.dart';
 import 'package:blf/app/modules/Gallery/gallery_view.dart';
+import 'package:blf/app/modules/SupportQueries/support_queries_screen.dart';
 import 'package:blf/app/modules/Notification_Quick_Action/notification_screen.dart';
 import 'package:blf/app/modules/P2P/p2p_screen.dart';
 import 'package:blf/app/modules/Referral/referral_screen.dart';
 import 'package:blf/app/modules/Testimonials_Quick/testi_ui.dart';
 import 'package:blf/app/modules/drawer/FeedbackPage.dart';
 import 'package:blf/app/modules/outsidereferral/outside_referral_view.dart';
-import 'package:blf/app/services/home_api.dart';
 import 'package:blf/app/services/notification_helper_service.dart';
 import 'package:blf/app/modules/Notification_Quick_Action/notification_api.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -23,7 +23,6 @@ import '../../widgets/Custom_Drawer.dart';
 import '../modules/OneToOneMeeting/one_to_one_meeting_view.dart';
 import '../modules/TYFCB/tyfcb_view.dart';
 import '../modules/home/home_controller.dart';
-import 'package:blf/utils/api_config.dart';
 
 class TimePeriodSection extends StatelessWidget {
   final HomeController controller;
@@ -139,8 +138,6 @@ class TimePeriodSection extends StatelessWidget {
           /// ───── 2. DUAL DATES & MONTH FILTER BAR ─────
           Obx(() {
             final monthStr = controller.selectedMonth.value;
-            final dateObj = controller.selectedDate.value;
-            final String dateStr = dateObj != null ? DateFormat('yyyy-MM-dd').format(dateObj) : "";
 
             return Column(
               children: [
@@ -212,7 +209,7 @@ class TimePeriodSection extends StatelessWidget {
                           Icon(Icons.close_rounded, size: 13, color: Colors.red.shade700),
                           const SizedBox(width: 4),
                           Text(
-                            "Clear Filter (${monthStr ?? dateStr})",
+                            "Clear Filter ($monthStr)",
                             style: GoogleFonts.kumbhSans(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -230,7 +227,7 @@ class TimePeriodSection extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          /// ───── 3. 6 PUNCH-THEMED KPI CARDS (2-COLUMN GRID) ─────
+          /// ───── 3. REDESIGNED ACTIVITY & ATTENDANCE CARDS ─────
           Obx(() {
             final numberFormatter = NumberFormat.decimalPattern('en_IN');
 
@@ -239,101 +236,133 @@ class TimePeriodSection extends StatelessWidget {
             final String bacReceivedCount = controller.thankYouReceivedCount.value.toString();
             final String bacReceivedAmount = numberFormatter.format(controller.thankYouReceivedAmount.value);
 
-            final String outsideRef = controller.outsideReferralCount.value.toString();
-            final String insideRef = controller.insideReferralCount.value.toString();
             final int referralGivenTotal = controller.outsideReferralCount.value + controller.insideReferralCount.value;
             final String referralReceivedCount = controller.ReferralRecieved.value.toString();
 
-            final String p2pCount = controller.p2pMeetingCount.value.toString();
+            final String p2pByMe = controller.p2pGivenCount.value.toString();
+            final String p2pWithMe = controller.p2pReceivedCount.value.toString();
+
+            final int mTotal = controller.monthlyMeetingTotal.value;
+            final int mPresent = controller.monthlyMeetingPresent.value;
+            final int mSubstitute = controller.monthlyMeetingSubstitute.value;
+            final int mAbsent = controller.monthlyMeetingAbsent.value;
+            final int mMedical = controller.monthlyMeetingMedical.value;
+            final int mPct = mTotal > 0 ? (((mPresent + mSubstitute) * 100) / mTotal).round() : 0;
+            final String joinDateRaw = controller.userJoiningDate.value.trim();
+            String joinBadge = "";
+            if (joinDateRaw.isNotEmpty) {
+              final parsed = DateTime.tryParse(joinDateRaw);
+              joinBadge = parsed != null
+                  ? "Since ${DateFormat('dd MMM yyyy').format(parsed)}"
+                  : "Since $joinDateRaw";
+            }
 
             return Column(
               children: [
-                // Row 1: BAC GIVEN | BAC RECEIVED
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildPunchStyleKpiCard(
-                        title: "BAC GIVEN",
-                        count: bacGivenCount,
-                        amount: bacGivenAmount.isNotEmpty && bacGivenAmount != "0" ? "₹$bacGivenAmount" : null,
-                        icon: Icons.volunteer_activism_outlined,
-                        onTap: () => AppLoader.navigateWithLoader(
-                          context: context,
-                          message: "Opening BAC Given, please wait...",
-                          page: const TestimonialsPage(initialTabIndex: 0),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildPunchStyleKpiCard(
-                        title: "BAC RECEIVED",
-                        count: bacReceivedCount,
-                        amount: bacReceivedAmount.isNotEmpty && bacReceivedAmount != "0" ? "₹$bacReceivedAmount" : null,
-                        icon: Icons.handshake_outlined,
-                        onTap: () => AppLoader.navigateWithLoader(
-                          context: context,
-                          message: "Opening BAC Received, please wait...",
-                          page: const TestimonialsPage(initialTabIndex: 1),
-                        ),
-                      ),
-                    ),
-                  ],
+                // 1. BUSINESS ACKNOWLEDGEMENT (BAC) — Full-width Split Card
+                _buildFullWidthSplitCard(
+                  title: "BUSINESS ACKNOWLEDGEMENT (BAC)",
+                  icon: Icons.volunteer_activism_outlined,
+                  leftLabel: "GIVEN",
+                  leftCount: bacGivenCount,
+                  leftAmount: bacGivenAmount.isNotEmpty && bacGivenAmount != "0" ? "₹$bacGivenAmount" : null,
+                  onLeftTap: () => AppLoader.navigateWithLoader(
+                    context: context,
+                    message: "Opening BAC Given, please wait...",
+                    page: const TestimonialsPage(initialTabIndex: 0),
+                  ),
+                  rightLabel: "RECEIVED",
+                  rightCount: bacReceivedCount,
+                  rightAmount: bacReceivedAmount.isNotEmpty && bacReceivedAmount != "0" ? "₹$bacReceivedAmount" : null,
+                  onRightTap: () => AppLoader.navigateWithLoader(
+                    context: context,
+                    message: "Opening BAC Received, please wait...",
+                    page: const TestimonialsPage(initialTabIndex: 1),
+                  ),
                 ),
                 const SizedBox(height: 10),
 
-                // Row 2: REFERRAL GIVEN | REFERRAL RECEIVED
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildPunchStyleKpiCard(
-                        title: "REFERRAL GIVEN",
-                        count: "$referralGivenTotal",
-                        icon: Icons.north_east_rounded,
-                        onTap: () => AppLoader.navigateWithLoader(
-                          context: context,
-                          message: "Opening Referrals Given, please wait...",
-                          page: const ReferralScreen(initialTabIndex: 1),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildPunchStyleKpiCard(
-                        title: "REFERRAL RECEIVED",
-                        count: referralReceivedCount,
-                        icon: Icons.south_west_rounded,
-                        onTap: () => AppLoader.navigateWithLoader(
-                          context: context,
-                          message: "Opening Referrals Received, please wait...",
-                          page: const ReferralScreen(initialTabIndex: 0),
-                        ),
-                      ),
-                    ),
-                  ],
+                // 2. REFERRALS — Full-width Split Card
+                _buildFullWidthSplitCard(
+                  title: "REFERRALS",
+                  icon: Icons.swap_horiz_rounded,
+                  leftLabel: "GIVEN",
+                  leftCount: "$referralGivenTotal",
+                  leftIcon: Icons.north_east_rounded,
+                  onLeftTap: () => AppLoader.navigateWithLoader(
+                    context: context,
+                    message: "Opening Referrals Given, please wait...",
+                    page: const ReferralScreen(initialTabIndex: 1),
+                  ),
+                  rightLabel: "RECEIVED",
+                  rightCount: referralReceivedCount,
+                  rightIcon: Icons.south_west_rounded,
+                  onRightTap: () => AppLoader.navigateWithLoader(
+                    context: context,
+                    message: "Opening Referrals Received, please wait...",
+                    page: const ReferralScreen(initialTabIndex: 0),
+                  ),
                 ),
                 const SizedBox(height: 10),
 
-                // Row 3: P2P MEETINGS | PRODUCT APPRECIATION (Box 6)
+                // 3. P2P MEETINGS (By Me / With Me) | PRODUCT APPRECIATION (Given / Received)
                 Row(
                   children: [
                     Expanded(
-                      child: _buildPunchStyleKpiCard(
+                      child: _buildCompactDualCard(
                         title: "P2P MEETINGS",
-                        count: p2pCount,
                         icon: Icons.people_alt_outlined,
-                        onTap: () => AppLoader.navigateWithLoader(
+                        leftLabel: "BY ME",
+                        leftCount: p2pByMe,
+                        onLeftTap: () => AppLoader.navigateWithLoader(
                           context: context,
                           message: "Opening P2P Meetings, please wait...",
-                          page: const P2PScreen(),
+                          page: const P2PScreen(initialTabIndex: 1),
+                        ),
+                        rightLabel: "WITH ME",
+                        rightCount: p2pWithMe,
+                        onRightTap: () => AppLoader.navigateWithLoader(
+                          context: context,
+                          message: "Opening P2P Meetings, please wait...",
+                          page: const P2PScreen(initialTabIndex: 0),
                         ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _buildDualFieldProductAppreciationCard(context, controller),
+                      child: _buildCompactDualCard(
+                        title: "PRODUCT APPRECIATION",
+                        icon: Icons.thumb_up_alt_outlined,
+                        leftLabel: "GIVEN",
+                        leftCount: controller.productAppreciationGivenCount.value.toString(),
+                        onLeftTap: () => AppLoader.navigateWithLoader(
+                          context: context,
+                          message: "Opening Appreciations Given, please wait...",
+                          page: const TestimonialScreen(initialTabIndex: 0),
+                        ),
+                        rightLabel: "RECEIVED",
+                        rightCount: controller.productAppreciationReceivedCount.value.toString(),
+                        onRightTap: () => AppLoader.navigateWithLoader(
+                          context: context,
+                          message: "Opening Appreciations Received, please wait...",
+                          page: const TestimonialScreen(initialTabIndex: 1),
+                        ),
+                      ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+
+                // 4. MONTHLY MEETINGS (ADMIN EVENTS) — Full-width Attendance Card
+                _buildMonthlyMeetingsCard(
+                  context: context,
+                  total: mTotal,
+                  present: mPresent,
+                  substitute: mSubstitute,
+                  absent: mAbsent,
+                  medical: mMedical,
+                  pct: mPct,
+                  joinBadge: joinBadge,
                 ),
               ],
             );
@@ -343,17 +372,194 @@ class TimePeriodSection extends StatelessWidget {
     );
   }
 
-  Widget _buildDualFieldProductAppreciationCard(BuildContext context, HomeController controller) {
-    final givenCount = controller.productAppreciationGivenCount.value.toString();
-    final receivedCount = controller.productAppreciationReceivedCount.value.toString();
-
+  Widget _buildFullWidthSplitCard({
+    required String title,
+    required IconData icon,
+    required String leftLabel,
+    required String leftCount,
+    String? leftAmount,
+    IconData? leftIcon,
+    required VoidCallback onLeftTap,
+    required String rightLabel,
+    required String rightCount,
+    String? rightAmount,
+    IconData? rightIcon,
+    required VoidCallback onRightTap,
+  }) {
     return Container(
-      height: 98,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.1),
-        border: Border.all(color: AppColors.primary, width: 0.5),
-        borderRadius: BorderRadius.circular(14),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary.withValues(alpha: 0.11),
+            AppColors.primary.withValues(alpha: 0.04),
+          ],
+        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 0.8),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 15),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  title,
+                  style: GoogleFonts.kumbhSans(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primaryDark,
+                    letterSpacing: 0.4,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _buildSplitStatBox(
+                  label: leftLabel,
+                  count: leftCount,
+                  amount: leftAmount,
+                  trailingIcon: leftIcon,
+                  onTap: onLeftTap,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildSplitStatBox(
+                  label: rightLabel,
+                  count: rightCount,
+                  amount: rightAmount,
+                  trailingIcon: rightIcon,
+                  onTap: onRightTap,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSplitStatBox({
+    required String label,
+    required String count,
+    String? amount,
+    IconData? trailingIcon,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.18), width: 0.8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.kumbhSans(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.grey.shade600,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                if (trailingIcon != null)
+                  Icon(trailingIcon, size: 13, color: AppColors.primary),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  count,
+                  style: GoogleFonts.kumbhSans(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+                if (amount != null)
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE8F5E9),
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(color: const Color(0xFFA5D6A7), width: 0.8),
+                        ),
+                        child: Text(
+                          amount,
+                          style: GoogleFonts.kumbhSans(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF1B5E20),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompactDualCard({
+    required String title,
+    required IconData icon,
+    required String leftLabel,
+    required String leftCount,
+    required VoidCallback onLeftTap,
+    required String rightLabel,
+    required String rightCount,
+    required VoidCallback onRightTap,
+  }) {
+    return Container(
+      height: 102,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary.withValues(alpha: 0.11),
+            AppColors.primary.withValues(alpha: 0.04),
+          ],
+        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 0.8),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -367,16 +573,12 @@ class TimePeriodSection extends StatelessWidget {
                   color: Colors.white,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.thumb_up_alt_outlined,
-                  color: AppColors.primary,
-                  size: 14,
-                ),
+                child: Icon(icon, color: AppColors.primary, size: 14),
               ),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  "PRODUCT APPRECIATION",
+                  title,
                   style: GoogleFonts.kumbhSans(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
@@ -390,85 +592,19 @@ class TimePeriodSection extends StatelessWidget {
           ),
           Row(
             children: [
-              // Given Field
               Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => AppLoader.navigateWithLoader(
-                    context: context,
-                    message: "Opening Appreciations Given, please wait...",
-                    page: const TestimonialScreen(initialTabIndex: 0),
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.2), width: 0.8),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "GIVEN",
-                          style: GoogleFonts.kumbhSans(
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.grey.shade700,
-                          ),
-                        ),
-                        Text(
-                          givenCount,
-                          style: GoogleFonts.kumbhSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.primaryDark,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: _buildCompactMiniBox(
+                  label: leftLabel,
+                  count: leftCount,
+                  onTap: onLeftTap,
                 ),
               ),
               const SizedBox(width: 6),
-              // Received Field
               Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => AppLoader.navigateWithLoader(
-                    context: context,
-                    message: "Opening Appreciations Received, please wait...",
-                    page: const TestimonialScreen(initialTabIndex: 1),
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.2), width: 0.8),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "RECEIVED",
-                          style: GoogleFonts.kumbhSans(
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.grey.shade700,
-                          ),
-                        ),
-                        Text(
-                          receivedCount,
-                          style: GoogleFonts.kumbhSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.primaryDark,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: _buildCompactMiniBox(
+                  label: rightLabel,
+                  count: rightCount,
+                  onTap: onRightTap,
                 ),
               ),
             ],
@@ -478,39 +614,81 @@ class TimePeriodSection extends StatelessWidget {
     );
   }
 
-  String _getStatValue(HomeController controller, String title) {
-    try {
-      final stat = controller.stats.firstWhere(
-        (s) => (s['title'] ?? '').toString().toLowerCase() == title.toLowerCase(),
-        orElse: () => {},
-      );
-      if (stat.containsKey('displayValue')) {
-        return (stat['displayValue'] as RxString).value;
-      }
-    } catch (_) {}
-    return "0";
-  }
-
-  Widget _buildPunchStyleKpiCard({
-    required String title,
+  Widget _buildCompactMiniBox({
+    required String label,
     required String count,
-    String? amount,
-    String? subtitle,
-    required IconData icon,
-    VoidCallback? onTap,
+    required VoidCallback onTap,
   }) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: 98,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
         decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.1),
-          border: Border.all(color: AppColors.primary, width: 0.5),
-          borderRadius: BorderRadius.circular(14),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.18), width: 0.8),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.kumbhSans(
+                fontSize: 8.5,
+                fontWeight: FontWeight.w800,
+                color: Colors.grey.shade600,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              count,
+              style: GoogleFonts.kumbhSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: AppColors.primaryDark,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMonthlyMeetingsCard({
+    required BuildContext context,
+    required int total,
+    required int present,
+    required int substitute,
+    required int absent,
+    required int medical,
+    required int pct,
+    required String joinBadge,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => AppLoader.navigateWithLoader(
+        context: context,
+        message: "Opening Admin Events, please wait...",
+        page: const NotificationScreen(),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.primary.withValues(alpha: 0.12),
+              AppColors.primary.withValues(alpha: 0.04),
+            ],
+          ),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 0.8),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -522,199 +700,223 @@ class TimePeriodSection extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    icon,
+                    Icons.event_available_rounded,
                     color: AppColors.primary,
                     size: 15,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 7),
                 Expanded(
                   child: Text(
-                    title,
+                    "MONTHLY MEETINGS",
                     style: GoogleFonts.kumbhSans(
-                      fontSize: 10,
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                       color: AppColors.primaryDark,
-                      letterSpacing: 0.2,
+                      letterSpacing: 0.4,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    count,
-                    style: GoogleFonts.kumbhSans(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.primaryDark,
+                if (joinBadge.isNotEmpty) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade300),
                     ),
-                  ),
-                ),
-                if (amount != null)
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.4), width: 0.8),
-                        ),
-                        child: Text(
-                          amount,
-                          style: GoogleFonts.kumbhSans(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primaryDark,
-                          ),
-                        ),
+                    child: Text(
+                      joinBadge,
+                      style: GoogleFonts.kumbhSans(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.grey.shade700,
                       ),
                     ),
                   ),
+                  const SizedBox(width: 6),
+                ],
+                if (total > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: pct >= 75
+                          ? const Color(0xFFE8F5E9)
+                          : const Color(0xFFFFF8E1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: pct >= 75
+                            ? const Color(0xFFA5D6A7)
+                            : const Color(0xFFFFE082),
+                      ),
+                    ),
+                    child: Text(
+                      "$pct%",
+                      style: GoogleFonts.kumbhSans(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        color: pct >= 75
+                            ? const Color(0xFF2E7D32)
+                            : const Color(0xFFB45309),
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 2),
+                Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primaryDark),
               ],
             ),
-            if (subtitle != null)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  subtitle,
-                  style: GoogleFonts.kumbhSans(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey.shade700,
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildMeetingStatPill(
+                    label: "TOTAL",
+                    value: "$total",
+                    bg: Colors.white,
+                    border: Colors.grey.shade300,
+                    labelColor: Colors.grey.shade700,
+                    valueColor: AppColors.primaryDark,
+                    onTap: () => AppLoader.navigateWithLoader(
+                      context: context,
+                      message: "Opening Admin Events, please wait...",
+                      page: const NotificationScreen(
+                        initialTabIndex: 0,
+                        initialAdminFilter: "All",
+                      ),
+                    ),
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
-              )
-            else
-              const SizedBox(height: 12),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildMeetingStatPill(
+                    label: "PRESENT",
+                    value: "$present",
+                    bg: const Color(0xFFE8F5E9),
+                    border: const Color(0xFFA5D6A7),
+                    labelColor: const Color(0xFF2E7D32),
+                    valueColor: const Color(0xFF1B5E20),
+                    onTap: () => AppLoader.navigateWithLoader(
+                      context: context,
+                      message: "Opening Present Meetings, please wait...",
+                      page: const NotificationScreen(
+                        initialTabIndex: 0,
+                        initialAdminFilter: "Present",
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildMeetingStatPill(
+                    label: "ABSENT",
+                    value: "$absent",
+                    bg: const Color(0xFFFFEBEE),
+                    border: const Color(0xFFFFCDD2),
+                    labelColor: const Color(0xFFC62828),
+                    valueColor: const Color(0xFFB71C1C),
+                    onTap: () => AppLoader.navigateWithLoader(
+                      context: context,
+                      message: "Opening Absent Meetings, please wait...",
+                      page: const NotificationScreen(
+                        initialTabIndex: 0,
+                        initialAdminFilter: "Absent",
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildMeetingStatPill(
+                    label: "SUBSTITUTE",
+                    value: "$substitute",
+                    bg: const Color(0xFFFFF8E1),
+                    border: const Color(0xFFFFE082),
+                    labelColor: const Color(0xFFB45309),
+                    valueColor: const Color(0xFF92400E),
+                    onTap: () => AppLoader.navigateWithLoader(
+                      context: context,
+                      message: "Opening Substitute Meetings, please wait...",
+                      page: const NotificationScreen(
+                        initialTabIndex: 0,
+                        initialAdminFilter: "Substitute",
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildMeetingStatPill(
+                    label: "MEDICAL EMERGENCY",
+                    value: "$medical",
+                    bg: const Color(0xFFE0F2FE),
+                    border: const Color(0xFFBAE6FD),
+                    labelColor: const Color(0xFF0369A1),
+                    valueColor: const Color(0xFF075985),
+                    onTap: () => AppLoader.navigateWithLoader(
+                      context: context,
+                      message: "Opening Medical Emergency Meetings, please wait...",
+                      page: const NotificationScreen(
+                        initialTabIndex: 0,
+                        initialAdminFilter: "Medical Emergency",
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
     );
   }
 
-  IconData _getStatIcon(String title) {
-    if (title.contains('P2P') || title.contains('Person to Person')) {
-      return Icons.people_alt_outlined;
-    } else if (title.contains('Outside Referrals')) {
-      return Icons.arrow_outward_rounded;
-    } else if (title.contains('Inside Referrals')) {
-      return Icons.arrow_downward_rounded;
-    } else if (title.contains('Acknowledgement') && title.contains('Amount')) {
-      return Icons.currency_rupee_rounded;
-    } else if (title.contains('Acknowledgement')) {
-      return Icons.handshake_outlined;
-    } else if (title.contains('Visitors')) {
-      return Icons.group_add_outlined;
-    }
-    return Icons.bar_chart_rounded;
-  }
-
-  Color _getStatColor(String title) {
-    if (title.contains('P2P') || title.contains('Person to Person')) {
-      return const Color(0xFF1E88E5); // Blue
-    } else if (title.contains('Outside Referrals')) {
-      return const Color(0xFF43A047); // Green
-    } else if (title.contains('Inside Referrals')) {
-      return const Color(0xFF00ACC1); // Cyan
-    } else if (title.contains('Acknowledgement') && title.contains('Amount')) {
-      return const Color(0xFFFFB300); // Amber/Gold
-    } else if (title.contains('Acknowledgement')) {
-      return const Color(0xFFE53935); // Red/Rose
-    } else if (title.contains('Visitors')) {
-      return const Color(0xFF8E24AA); // Purple
-    }
-    return AppColors.primary;
-  }
-
-  // Helper widget moved from home_page.dart
-  Widget _buildStatRow(String title, String value, {bool showRupee = false}) {
-    final Color statColor = _getStatColor(title);
-    final IconData statIcon = _getStatIcon(title);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade100, width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Styled Icon Container
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: statColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              statIcon,
-              color: statColor,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 14),
-
-          // Stat Title
-          Expanded(
-            child: Text(
-              title,
+  Widget _buildMeetingStatPill({
+    required String label,
+    required String value,
+    required Color bg,
+    required Color border,
+    required Color labelColor,
+    required Color valueColor,
+    VoidCallback? onTap,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: border, width: 0.9),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
               style: GoogleFonts.kumbhSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey.shade800,
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                color: labelColor,
+                letterSpacing: 0.3,
               ),
             ),
-          ),
-
-          // Styled Badge Container for Value / Amount
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: showRupee
-                  ? const Color(0xFFE8F5E9) // Soft Green
-                  : Colors.grey.shade100,  // Soft Grey
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: showRupee
-                    ? const Color(0xFFC8E6C9)
-                    : Colors.grey.shade200,
-                width: 1,
-              ),
-            ),
-            child: Text(
-              showRupee ? "₹$value" : value,
+            const SizedBox(height: 2),
+            Text(
+              value,
               style: GoogleFonts.kumbhSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: showRupee 
-                    ? const Color(0xFF2E7D32) // Dark Green
-                    : Colors.grey.shade800,  // Dark Grey
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                color: valueColor,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1460,140 +1662,26 @@ class _ExpandableDetailState extends State<_ExpandableDetail> {
   }
 }
 
-/// STAT TILE
-Widget _statTile(String title, String value) {
-  // Determine card style based on title
-  IconData icon;
-  Color baseColor;
-  List<Color> gradientColors;
-
-  if (title.contains('BAC GIVEN')) {
-    icon = Icons.handshake_outlined;
-    baseColor = const Color(0xFF2E7D32); // Emerald Green
-    gradientColors = [const Color(0xFFE8F5E9), const Color(0xFFC8E6C9)];
-  } else if (title.contains('BAC RECEIVED')) {
-    icon = Icons.volunteer_activism_outlined;
-    baseColor = const Color(0xFF00695C); // Deep Teal
-    gradientColors = [const Color(0xFFE0F2F1), const Color(0xFFB2DFDB)];
-  } else if (title.contains('REFERRAL GIVEN')) {
-    icon = Icons.arrow_outward_rounded;
-    baseColor = const Color(0xFF1565C0); // Royal Blue
-    gradientColors = [const Color(0xFFE3F2FD), const Color(0xFFBBDEFB)];
-  } else if (title.contains('REFERRAL RECEIVED')) {
-    icon = Icons.call_received_rounded;
-    baseColor = const Color(0xFF4527A0); // Indigo
-    gradientColors = [const Color(0xFFEDE7F6), const Color(0xFFD1C4E9)];
-  } else {
-    // P2P MEETINGS
-    icon = Icons.people_alt_outlined;
-    baseColor = const Color(0xFFE65100); // Amber Orange
-    gradientColors = [const Color(0xFFFFF3E0), const Color(0xFFFFE0B2)];
-  }
-
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: gradientColors,
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: baseColor.withValues(alpha: 0.06),
-          blurRadius: 10,
-          offset: const Offset(0, 4),
-        ),
-      ],
-      border: Border.all(
-        color: baseColor.withValues(alpha: 0.12),
-        width: 1,
-      ),
-    ),
-    child: Row(
-      children: [
-        // Styled Icon Container
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.8),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: baseColor.withValues(alpha: 0.1),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Icon(
-            icon,
-            color: baseColor,
-            size: 20,
-          ),
-        ),
-        const SizedBox(width: 10),
-
-        // Text & Value
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.kumbhSans(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
-                  color: baseColor.withValues(alpha: 0.85),
-                  letterSpacing: 0.4,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                style: GoogleFonts.kumbhSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: baseColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 class CustomDrawerWidget extends StatelessWidget {
   const CustomDrawerWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Map<String, dynamic>>(
-      future: HomeApi.fetchUser(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Drawer(
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
+    final HomeController controller = Get.isRegistered<HomeController>()
+        ? Get.find<HomeController>()
+        : Get.put(HomeController());
 
-        final user = snapshot.data!;
+    return Obx(() {
+      final name = controller.userName.value.trim();
+      final email = controller.userEmail.value.trim();
+      final img = controller.profileImageUrl.value.trim();
 
-        final resolvedImage = ApiConfig.resolveImageUrl(user["profile_image"]);
-
-        return CustomDrawer(
-          userName: user["name"],
-          userEmail: user["email"],
-          userImageUrl: resolvedImage.isNotEmpty ? resolvedImage : null,
-        );
-      },
-    );
+      return CustomDrawer(
+        userName: name.isNotEmpty ? name : "BLF Member",
+        userEmail: email.isNotEmpty ? email : null,
+        userImageUrl: img.isNotEmpty ? img : null,
+      );
+    });
   }
 }
 
@@ -1675,6 +1763,11 @@ class QuickActionsSection extends StatelessWidget {
                 icon: Icons.browse_gallery,
                 label: "Gallery",
                 route: GalleryView(),
+              ),
+              _QuickActionItem(
+                icon: Icons.support_agent_rounded,
+                label: "Support Query",
+                route: SupportQueriesScreen(),
               ),
               // _QuickActionItem(
               //   icon: Icons.groups,
@@ -2066,8 +2159,18 @@ class _UpcomingEventsSectionState extends State<UpcomingEventsSection> {
           final String rawDate = (rawMeeting["notification_push_date"] ?? rawMeeting["date"] ?? "").toString();
           final String detail = rawMeeting["notification_detail"] ?? "";
           final String attendStatus = (rawMeeting["attend_status"] ?? "").toString().trim();
-          final String attendExtra = (rawMeeting["attend"] ?? "").toString().trim();
-          final bool isMarked = attendStatus.isNotEmpty && attendStatus != "0" && attendStatus.toLowerCase() != "pending";
+          final String actualStatus = (rawMeeting["actual_status"] ?? event["actual_status"] ?? "").toString().trim();
+          final String attendExtra = (rawMeeting["attend_remark"] ?? rawMeeting["attend"] ?? "").toString().trim();
+          final String lowerAttend = attendStatus.toLowerCase();
+          final String lowerActual = actualStatus.toLowerCase();
+          final bool hasActual = actualStatus.isNotEmpty && actualStatus != "0" && lowerActual != "pending";
+          final bool isNoShow = lowerActual == "no-show" || lowerActual == "no show" || lowerAttend == "no-show" || lowerAttend == "no show";
+          final String effectiveStatus = hasActual ? actualStatus : attendStatus;
+          final String effectiveLower = effectiveStatus.toLowerCase();
+          final bool isEffectivePresent = effectiveLower == "present" || effectiveLower == "attended";
+          final bool isEffectiveAbsent = effectiveLower == "absent" || effectiveLower == "uninformed absent";
+          final bool isEffectiveMedical = effectiveLower == "medical emergency" || effectiveLower == "excused absent";
+          final bool isMarked = hasActual || (attendStatus.isNotEmpty && attendStatus != "0" && lowerAttend != "pending");
 
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
@@ -2217,49 +2320,71 @@ class _UpcomingEventsSectionState extends State<UpcomingEventsSection> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: attendStatus.toLowerCase() == "present"
-                                ? const Color(0xFFE8F5E9)
-                                : attendStatus.toLowerCase() == "absent"
-                                    ? const Color(0xFFFFEBEE)
-                                    : const Color(0xFFFFF8E1),
+                            color: isNoShow
+                                ? const Color(0xFF1F2937)
+                                : isEffectivePresent
+                                    ? const Color(0xFFE8F5E9)
+                                    : isEffectiveAbsent
+                                        ? const Color(0xFFFFEBEE)
+                                        : isEffectiveMedical
+                                            ? const Color(0xFFE0F2FE)
+                                            : const Color(0xFFFFF8E1),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: attendStatus.toLowerCase() == "present"
-                                  ? const Color(0xFFC8E6C9)
-                                  : attendStatus.toLowerCase() == "absent"
-                                      ? const Color(0xFFFFCDD2)
-                                      : const Color(0xFFFFECB3),
+                              color: isNoShow
+                                  ? const Color(0xFF374151)
+                                  : isEffectivePresent
+                                      ? const Color(0xFFC8E6C9)
+                                      : isEffectiveAbsent
+                                          ? const Color(0xFFFFCDD2)
+                                          : isEffectiveMedical
+                                              ? const Color(0xFFBAE6FD)
+                                              : const Color(0xFFFFECB3),
                             ),
                           ),
                           child: Row(
                             children: [
                               Icon(
-                                attendStatus.toLowerCase() == "present"
-                                    ? Icons.check_circle_rounded
-                                    : attendStatus.toLowerCase() == "absent"
-                                        ? Icons.cancel_rounded
-                                        : Icons.person_add_rounded,
+                                isNoShow
+                                    ? Icons.warning_amber_rounded
+                                    : isEffectivePresent
+                                        ? Icons.check_circle_rounded
+                                        : isEffectiveAbsent
+                                            ? Icons.cancel_rounded
+                                            : isEffectiveMedical
+                                                ? Icons.medical_services_rounded
+                                                : Icons.person_add_rounded,
                                 size: 14,
-                                color: attendStatus.toLowerCase() == "present"
-                                    ? const Color(0xFF2E7D32)
-                                    : attendStatus.toLowerCase() == "absent"
-                                        ? const Color(0xFFC62828)
-                                        : const Color(0xFFF57F17),
+                                color: isNoShow
+                                    ? const Color(0xFFFCA5A5)
+                                    : isEffectivePresent
+                                        ? const Color(0xFF2E7D32)
+                                        : isEffectiveAbsent
+                                            ? const Color(0xFFC62828)
+                                            : isEffectiveMedical
+                                                ? const Color(0xFF0369A1)
+                                                : const Color(0xFFF57F17),
                               ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  attendExtra.isNotEmpty
-                                      ? "$attendStatus ($attendExtra)"
-                                      : "Status: $attendStatus",
+                                  isNoShow
+                                      ? "Status: No-Show (Marked by Admin)"
+                                      : attendExtra.isNotEmpty
+                                          ? "$effectiveStatus ($attendExtra)"
+                                          : "Status: $effectiveStatus",
                                   style: GoogleFonts.kumbhSans(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: attendStatus.toLowerCase() == "present"
-                                        ? const Color(0xFF2E7D32)
-                                        : attendStatus.toLowerCase() == "absent"
-                                            ? const Color(0xFFC62828)
-                                            : const Color(0xFFF57F17),
+                                    color: isNoShow
+                                        ? Colors.white
+                                        : isEffectivePresent
+                                            ? const Color(0xFF2E7D32)
+                                            : isEffectiveAbsent
+                                                ? const Color(0xFFC62828)
+                                                : isEffectiveMedical
+                                                    ? const Color(0xFF0369A1)
+                                                    : const Color(0xFFF57F17),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -2268,117 +2393,153 @@ class _UpcomingEventsSectionState extends State<UpcomingEventsSection> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      // Change Status Popup Trigger
-                      GestureDetector(
-                        onTap: () => _showChangeStatusSheet(context, homeController, sno),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.primary, width: 1),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.edit_rounded, size: 13, color: AppColors.primary),
-                              const SizedBox(width: 4),
-                              Text(
-                                "Change",
-                                style: GoogleFonts.kumbhSans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
+                      if (!isNoShow && !hasActual) ...[
+                        const SizedBox(width: 8),
+                        // Change Status Popup Trigger
+                        GestureDetector(
+                          onTap: () => _showChangeStatusSheet(context, homeController, sno),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.primary, width: 1),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.edit_rounded, size: 13, color: AppColors.primary),
+                                const SizedBox(width: 4),
+                                Text(
+                                  "Change",
+                                  style: GoogleFonts.kumbhSans(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primary,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ] else ...[
-                  // Action Buttons Row: Present | Absent | Substitute
-                  Row(
+                  // Action Buttons Grid: Present | Absent / Substitute | Medical Emergency
+                  Column(
                     children: [
-                      // Present Button
-                      Expanded(
-                        child: SizedBox(
-                          height: 34,
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              homeController.markAttendance(
-                                sno: sno,
-                                status: "Present",
-                                attend: "",
-                              );
-                            },
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFF2E7D32), width: 1.2),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              padding: EdgeInsets.zero,
-                            ),
-                            icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF2E7D32), size: 14),
-                            label: Text(
-                              "Present",
-                              style: GoogleFonts.kumbhSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF2E7D32),
+                      Row(
+                        children: [
+                          // Present Button
+                          Expanded(
+                            child: SizedBox(
+                              height: 34,
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  homeController.markAttendance(
+                                    sno: sno,
+                                    status: "Present",
+                                    attend: "",
+                                  );
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFF2E7D32), width: 1.2),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF2E7D32), size: 14),
+                                label: Text(
+                                  "Present",
+                                  style: GoogleFonts.kumbhSans(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF2E7D32),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
+                          const SizedBox(width: 6),
 
-                      // Absent Button
-                      Expanded(
-                        child: SizedBox(
-                          height: 34,
-                          child: OutlinedButton.icon(
-                            onPressed: () => _showAbsentDialog(context, homeController, sno),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFC62828), width: 1.2),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              padding: EdgeInsets.zero,
-                            ),
-                            icon: const Icon(Icons.cancel_rounded, color: Color(0xFFC62828), size: 14),
-                            label: Text(
-                              "Absent",
-                              style: GoogleFonts.kumbhSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFFC62828),
+                          // Absent Button
+                          Expanded(
+                            child: SizedBox(
+                              height: 34,
+                              child: OutlinedButton.icon(
+                                onPressed: () => _showAbsentDialog(context, homeController, sno),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFFC62828), width: 1.2),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                icon: const Icon(Icons.cancel_rounded, color: Color(0xFFC62828), size: 14),
+                                label: Text(
+                                  "Absent",
+                                  style: GoogleFonts.kumbhSans(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFFC62828),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(width: 6),
-
-                      // Substitute Button
-                      Expanded(
-                        child: SizedBox(
-                          height: 34,
-                          child: OutlinedButton.icon(
-                            onPressed: () => _showSubstituteDialog(context, homeController, sno),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFF57F17), width: 1.2),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              padding: EdgeInsets.zero,
-                            ),
-                            icon: const Icon(Icons.person_add_rounded, color: Color(0xFFF57F17), size: 14),
-                            label: Text(
-                              "Substitute",
-                              style: GoogleFonts.kumbhSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFFF57F17),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          // Substitute Button
+                          Expanded(
+                            child: SizedBox(
+                              height: 34,
+                              child: OutlinedButton.icon(
+                                onPressed: () => _showSubstituteDialog(context, homeController, sno),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFFF57F17), width: 1.2),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                icon: const Icon(Icons.person_add_rounded, color: Color(0xFFF57F17), size: 14),
+                                label: Text(
+                                  "Substitute",
+                                  style: GoogleFonts.kumbhSans(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFFF57F17),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 6),
+
+                          // Medical Emergency Button
+                          Expanded(
+                            child: SizedBox(
+                              height: 34,
+                              child: OutlinedButton.icon(
+                                onPressed: () => _showMedicalEmergencyDialog(context, homeController, sno),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFF0369A1), width: 1.2),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                icon: const Icon(Icons.medical_services_rounded, color: Color(0xFF0369A1), size: 14),
+                                label: Text(
+                                  "Medical Emergency",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.kumbhSans(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF0369A1),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -2566,9 +2727,55 @@ class _UpcomingEventsSectionState extends State<UpcomingEventsSection> {
                 _showSubstituteDialog(context, controller, sno);
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.medical_services_rounded, color: Color(0xFF0369A1)),
+              title: const Text("Medical Emergency"),
+              onTap: () {
+                Navigator.pop(ctx);
+                _showMedicalEmergencyDialog(context, controller, sno);
+              },
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  void _showMedicalEmergencyDialog(BuildContext context, HomeController controller, int sno) {
+    final TextEditingController noteController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          title: const Text("Medical Emergency"),
+          content: TextField(
+            controller: noteController,
+            maxLines: 2,
+            decoration: const InputDecoration(
+              hintText: "Optional note (e.g., family/health reason)...",
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0369A1)),
+              onPressed: () {
+                Navigator.pop(dialogCtx);
+                controller.markAttendance(
+                  sno: sno,
+                  status: "Medical Emergency",
+                  attend: noteController.text.trim(),
+                );
+              },
+              child: const Text("Submit", style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -2663,67 +2870,6 @@ class _UpcomingEventsSectionState extends State<UpcomingEventsSection> {
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: Colors.grey.shade500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 🔹 SINGLE EVENT ROW
-class _UpcomingEventRow extends StatelessWidget {
-  final String title;
-  final String date;
-  final IconData icon;
-
-  const _UpcomingEventRow({
-    required this.title,
-    required this.date,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 22, color: AppColors.primary),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.kumbhSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  date,
-                  style: GoogleFonts.kumbhSans(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              ],
             ),
           ),
         ],

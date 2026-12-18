@@ -61,7 +61,7 @@ function getBlfMailChannelConfig($mailType = 'data') {
             'from_email' => 'admin-alerts@blf.co.in',
             'from_name'  => 'BLF Admin',
             'smtp_user'  => 'admin-alerts@blf.co.in',
-            'smtp_pass'  => blf_env('SMTP_PASS_ADMIN', ''),
+            'smtp_pass'  => defined('SMTP_PASS_ADMIN') ? SMTP_PASS_ADMIN : blf_env('SMTP_PASS_ADMIN', ''),
             'badge'      => 'OFFICIAL ADMIN NOTIFICATION',
             'primary'    => '#004D36',
             'secondary'  => '#0B4F37',
@@ -71,7 +71,7 @@ function getBlfMailChannelConfig($mailType = 'data') {
             'from_email' => 'alerts@blf.co.in',
             'from_name'  => 'BLF Alerts',
             'smtp_user'  => 'alerts@blf.co.in',
-            'smtp_pass'  => blf_env('SMTP_PASS_DATA', ''),
+            'smtp_pass'  => defined('SMTP_PASS_DATA') ? SMTP_PASS_DATA : blf_env('SMTP_PASS_DATA', defined('SMTP_PASS') ? SMTP_PASS : ''),
             'badge'      => 'BUSINESS ACTIVITY SLIP',
             'primary'    => '#065f46',
             'secondary'  => '#059669',
@@ -81,7 +81,7 @@ function getBlfMailChannelConfig($mailType = 'data') {
             'from_email' => 'birthday-alerts@blf.co.in',
             'from_name'  => 'BLF Birthday Wishes',
             'smtp_user'  => 'birthday-alerts@blf.co.in',
-            'smtp_pass'  => blf_env('SMTP_PASS_BIRTHDAY', ''),
+            'smtp_pass'  => defined('SMTP_PASS_BIRTHDAY') ? SMTP_PASS_BIRTHDAY : blf_env('SMTP_PASS_BIRTHDAY', ''),
             'badge'      => '🎂 MEMBER BIRTHDAY ALERT',
             'primary'    => '#6b21a8',
             'secondary'  => '#9333ea',
@@ -91,7 +91,7 @@ function getBlfMailChannelConfig($mailType = 'data') {
             'from_email' => 'anniversary-alerts@blf.co.in',
             'from_name'  => 'BLF Anniversary Wishes',
             'smtp_user'  => 'anniversary-alerts@blf.co.in',
-            'smtp_pass'  => blf_env('SMTP_PASS_ANNIVERSARY', ''),
+            'smtp_pass'  => defined('SMTP_PASS_ANNIVERSARY') ? SMTP_PASS_ANNIVERSARY : blf_env('SMTP_PASS_ANNIVERSARY', ''),
             'badge'      => '🥂 MEMBER ANNIVERSARY ALERT',
             'primary'    => '#881337',
             'secondary'  => '#be123c',
@@ -101,7 +101,7 @@ function getBlfMailChannelConfig($mailType = 'data') {
             'from_email' => 'official@blf.co.in',
             'from_name'  => 'BLF Official',
             'smtp_user'  => 'official@blf.co.in',
-            'smtp_pass'  => blf_env('SMTP_PASS_OFFICIAL', ''),
+            'smtp_pass'  => defined('SMTP_PASS_OFFICIAL') ? SMTP_PASS_OFFICIAL : blf_env('SMTP_PASS_OFFICIAL', ''),
             'badge'      => 'OFFICIAL MEMBER CELEBRATION WISHES',
             'primary'    => '#004D36',
             'secondary'  => '#0B4F37',
@@ -111,7 +111,7 @@ function getBlfMailChannelConfig($mailType = 'data') {
             'from_email' => 'official@blf.co.in',
             'from_name'  => 'BLF Official',
             'smtp_user'  => 'official@blf.co.in',
-            'smtp_pass'  => blf_env('SMTP_PASS_CREDENTIALS', blf_env('SMTP_PASS_OFFICIAL', '')),
+            'smtp_pass'  => defined('SMTP_PASS_CREDENTIALS') ? SMTP_PASS_CREDENTIALS : blf_env('SMTP_PASS_CREDENTIALS', defined('SMTP_PASS_OFFICIAL') ? SMTP_PASS_OFFICIAL : blf_env('SMTP_PASS_OFFICIAL', '')),
             'badge'      => 'BLF APPLICATION LOGIN CREDENTIALS',
             'primary'    => '#004D36',
             'secondary'  => '#0B4F37',
@@ -121,6 +121,10 @@ function getBlfMailChannelConfig($mailType = 'data') {
 
     return $channels[$mailType] ?? $channels['data'];
 }
+}
+
+if (!function_exists('blfLogMailActivity') && file_exists(__DIR__ . '/../mail_log_helper.php')) {
+    @include_once __DIR__ . '/../mail_log_helper.php';
 }
 
 if (!function_exists('sendBlfMail')) {
@@ -238,11 +242,17 @@ function sendBlfMail($toEmail, $toName, $subject, $htmlContent, $mailType = 'dat
         $mail->addCustomHeader('List-Unsubscribe', '<mailto:' . $fromEmail . '?subject=unsubscribe>');
 
         $mail->send();
+        if (function_exists('blfLogMailActivity')) {
+            blfLogMailActivity($toEmail, $toName, $mail->Subject, $mailType, 'sent', '', $fromEmail);
+        }
         return true;
 
     } catch (\Throwable $e) {
         $GLOBALS['BLF_LAST_MAIL_ERROR'] = $e->getMessage();
         error_log("BLF Mail Error [{$mailType}] to {$toEmail}: " . $e->getMessage());
+        if (function_exists('blfLogMailActivity')) {
+            blfLogMailActivity($toEmail, $toName, $subject, $mailType, 'failed', $e->getMessage(), $fromEmail);
+        }
         unset($mailerInstances[$mailType]);
         return false;
     }

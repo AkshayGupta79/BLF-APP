@@ -8,9 +8,6 @@ class GalleryApi {
   static const String url =
       "${ApiConfig.baseUrl}api/index.php";
 
-  static const String fileBaseUrl =
-      "${ApiConfig.baseUrl}img/";
-
   static Future<Map<String, dynamic>> insertGallery({
     required String userId,
     required File file,
@@ -80,18 +77,13 @@ class GalleryApi {
 
       /// Convert relative paths to full URLs and attach uploader details
       for (var item in gallery) {
-        String file = item["file"];
-
-        if (!file.startsWith("http")) {
-          file = file.replaceAll("../img/", "");
-          item["file"] = fileBaseUrl + file;
-        }
+        item["file"] = ApiConfig.resolveImageUrl(item["file"]);
 
         String uId = item["user_id"]?.toString() ?? "";
         if (userMapById.containsKey(uId)) {
           item["rawUser"] = userMapById[uId];
           item["user_name"] = userMapById[uId]!["name"] ?? "";
-          item["profile_image"] = userMapById[uId]!["profile_image"] ?? "";
+          item["profile_image"] = ApiConfig.resolveImageUrl(userMapById[uId]!["profile_image"]);
           item["business_category"] = userMapById[uId]!["business_category"] ?? "";
         }
       }
@@ -132,18 +124,13 @@ class GalleryApi {
       Map<String, Map<String, dynamic>> userMapById = await _fetchUserMap();
 
       for (var item in gallery) {
-        String file = item["file"];
-
-        if (!file.startsWith("http")) {
-          file = file.replaceAll("../img/", "");
-          item["file"] = fileBaseUrl + file;
-        }
+        item["file"] = ApiConfig.resolveImageUrl(item["file"]);
 
         String uId = item["user_id"]?.toString() ?? "";
         if (userMapById.containsKey(uId)) {
           item["rawUser"] = userMapById[uId];
           item["user_name"] = userMapById[uId]!["name"] ?? "";
-          item["profile_image"] = userMapById[uId]!["profile_image"] ?? "";
+          item["profile_image"] = ApiConfig.resolveImageUrl(userMapById[uId]!["profile_image"]);
           item["business_category"] = userMapById[uId]!["business_category"] ?? "";
         }
       }

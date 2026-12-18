@@ -9,6 +9,8 @@ date_default_timezone_set("Asia/Kolkata");
 include("connect.php");
 include_once("mailer.php");
 include_once("fcm_helper.php");
+include_once(__DIR__ . "/../event_helper.php");
+include_once(__DIR__ . "/../support_helper.php");
 
 /* ================= BASIC SECURITY ================= */
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -174,6 +176,14 @@ switch ($action) {
         subscriptionHistory($con,$input);
         break;
 
+    case 'fetch_event_tags':
+        fetchEventTagsApi($con);
+        break;
+
+    case 'member_event_tracking':
+        memberEventTrackingApi($con, $input);
+        break;
+
     case 'reset_password':
         resetPassword($con,$input);
         break;
@@ -207,6 +217,9 @@ switch ($action) {
         break;
 
     case 'count_table_row':
+        if ($table === 'support') {
+            blfEnsureSupportSchema($con);
+        }
         countTableRows($con,$table,$input);
         break;
 
@@ -228,6 +241,9 @@ switch ($action) {
         $filters = $input['filters'] ?? [];
         $order_by = $input['order_by'] ?? [];
         $pagination = $input['pagination'] ?? [];
+        if ($table === 'support') {
+            blfEnsureSupportSchema($con);
+        }
         fetchDataWithFilters($con, $table, $where, $filters, $order_by, $pagination);
         break;
 
@@ -237,6 +253,9 @@ switch ($action) {
         if (!in_array($table,$allowedTables)) {
             echo json_encode(["status"=>false,"message"=>"Invalid Table"]);
             exit;
+        }
+        if ($table === 'support') {
+            blfEnsureSupportSchema($con);
         }
 
         if ($action=='insert') insertData($con,$table,$data);
@@ -520,6 +539,62 @@ function subscriptionHistory($con, $input) {
         "grace_until"  => (!empty($u['grace_until']) && $u['grace_until'] >= date('Y-m-d')) ? $fmt($u['grace_until']) : null,
         "total_terms"  => $termNo,
         "history"      => $history
+    ]);
+    exit;
+}
+
+/* ================= EVENT TAGS & MEMBER PARTICIPATION TRACKING ================= */
+function fetchEventTagsApi($con) {
+    blfEnsureEventTagSchema($con);
+    echo json_encode([
+        "status" => true,
+        "tags"   => blfGetEventTags($con, true)
+    ]);
+    exit;
+}
+
+function memberEventTrackingApi($con, $input) {
+    blfEnsureEventTagSchema($con);
+    $userId = 0;
+    $token = clean($input['token'] ?? '');
+    if ($token !== '') {
+        $stmt = $con->prepare("SELECT sno FROM user WHERE api_token = ? LIMIT 1");
+        if ($stmt) {
+            $stmt->bind_param("s", $token);
+            $stmt->execute();
+            $row = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+            if ($row) {
+                $userId = (int)$row['sno'];
+            }
+        }
+        if ($userId <= 0) {
+            echo json_encode(["status" => false, "message" => "Invalid Token"]);
+            exit;
+        }
+    } else {
+        $userId = (int)($input['user_id'] ?? $input['sno'] ?? 0);
+    }
+
+    if ($userId <= 0) {
+        echo json_encode(["status" => false, "message" => "user_id or token required"]);
+        exit;
+    }
+
+    $tracking = blfGetMemberEventTracking($con, $userId, [
+        'event_tag' => clean($input['event_tag'] ?? ''),
+        'from_date' => clean($input['from_date'] ?? ''),
+        'to_date'   => clean($input['to_date'] ?? ''),
+    ]);
+
+    echo json_encode([
+        "status"                       => true,
+        "user_id"                      => $userId,
+        "substitute_counts_as_present" => true,
+        "tags"                         => blfGetEventTags($con, true),
+        "overall"                      => $tracking['overall'],
+        "by_tag"                       => $tracking['by_tag'],
+        "events"                       => $tracking['events'],
     ]);
     exit;
 }
@@ -956,7 +1031,10 @@ function insertMeetingOneToOne($con, $data) {
     $meetingImage = !empty($data['image']) ? $data['image'] : '';
     if (!empty($meetingImage) && !preg_match('~^https?://~i', $meetingImage)) {
         $meetingImage = preg_replace('~^\.\./~', '', $meetingImage);
-        $meetingImage = 'https://blf.co.in/app-admin-2026-oct/' . $meetingImage;
+        $baseAppUrl = defined('API_BASE_URL')
+            ? preg_replace('~api/index\.php$~', '', API_BASE_URL)
+            : 'https://blf.co.in/app-admin-2026-oct/';
+        $meetingImage = rtrim($baseAppUrl, '/') . '/' . ltrim($meetingImage, '/');
     }
 
     foreach ($emailQueue as $uid) {
@@ -1202,7 +1280,21 @@ function insertData($con, $table, $data) {
 
     /* ================= NORMAL INSERT ================= */
 
-    $cols = implode(",", array_keys($data));
+    if ($table === 'support') {
+        $data = blfPrepareSupportInsertData($con, $data, isAdminRequest($con));
+        if (empty($data)) {
+            echo json_encode([
+                "status" => false,
+                "message" => "Invalid support payload"
+            ]);
+            exit;
+        }
+    }
+
+    $escapedCols = array_map(function($col) {
+        return "`" . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$col) . "`";
+    }, array_keys($data));
+    $cols = implode(",", $escapedCols);
     $place = implode(",", array_fill(0, count($data), " ? "));
     $types = str_repeat("s", count($data));
 
@@ -1236,6 +1328,11 @@ function insertData($con, $table, $data) {
             );
         }
 
+        $supportMailSent = null;
+        if ($table === 'support' && $new_id > 0) {
+            $supportMailSent = (bool)@blfSendSupportCreatedEmail($con, $new_id, $data);
+        }
+
         if ($table === 'notification') {
 
             if (!empty($data['notification_detail'])) {
@@ -1251,10 +1348,14 @@ function insertData($con, $table, $data) {
             );
         }
 
-        echo json_encode([
+        $resp = [
             "status" => true,
             "id" => $new_id
-        ]);
+        ];
+        if ($supportMailSent !== null) {
+            $resp["support_mail_sent"] = $supportMailSent;
+        }
+        echo json_encode($resp);
 
         exit;
 
@@ -1347,6 +1448,63 @@ function updateData($con,$table,$data,$where) {
     echo json_encode(["status"=>true,"message"=>"Updated"]);
     exit;
 }
+function blfFilterAssignedEventNotifications($con, $rows) {
+    if (empty($rows) || !$con) {
+        return $rows;
+    }
+    $eventsById = [];
+    $eventsByTitle = [];
+    $evRes = @$con->query("SELECT sno, name, user_id FROM `admin_event_create`");
+    if ($evRes) {
+        while ($ev = $evRes->fetch_assoc()) {
+            $eventsById[(int)$ev['sno']] = (string)($ev['user_id'] ?? '');
+            $tKey = strtolower(trim((string)($ev['name'] ?? '')));
+            if ($tKey !== '') {
+                $eventsByTitle[$tKey][] = (string)($ev['user_id'] ?? '');
+            }
+        }
+        $evRes->free();
+    }
+
+    $isUserAssigned = function ($rawIds, $uid) {
+        $rawIds = trim((string)$rawIds);
+        if ($rawIds === '') return false;
+        if (strtolower($rawIds) === 'all' || $rawIds === '0') return true;
+        $assigned = array_filter(array_map('intval', explode(',', $rawIds)));
+        return in_array((int)$uid, $assigned, true);
+    };
+
+    $filtered = [];
+    foreach ($rows as $r) {
+        $uploadBy = strtolower(trim((string)($r['upload_by'] ?? '')));
+        $uid = (int)($r['user_id'] ?? 0);
+        $eid = (int)($r['event_id'] ?? 0);
+        if (($uploadBy === 'admin' || $uploadBy === 'system') && $uid > 0) {
+            if ($eid > 0) {
+                if (!isset($eventsById[$eid]) || !$isUserAssigned($eventsById[$eid], $uid)) {
+                    continue;
+                }
+            } elseif (strtolower(trim((string)($r['notification_type'] ?? ''))) === 'once') {
+                $nTitle = strtolower(trim((string)($r['notification_title'] ?? '')));
+                if ($nTitle !== '' && isset($eventsByTitle[$nTitle])) {
+                    $anyMatch = false;
+                    foreach ($eventsByTitle[$nTitle] as $rawUids) {
+                        if ($isUserAssigned($rawUids, $uid)) {
+                            $anyMatch = true;
+                            break;
+                        }
+                    }
+                    if (!$anyMatch) {
+                        continue;
+                    }
+                }
+            }
+        }
+        $filtered[] = $r;
+    }
+    return $filtered;
+}
+
 function fetchData($con,$table,$where=[]) {
     $sql="SELECT * FROM `$table`";
     $values=[];
@@ -1372,6 +1530,9 @@ function fetchData($con,$table,$where=[]) {
     $stmt->execute();
     $res=$stmt->get_result();
     $rows=$res->fetch_all(MYSQLI_ASSOC);
+    if ($table === 'notification') {
+        $rows = blfFilterAssignedEventNotifications($con, $rows);
+    }
     echo json_encode(["status"=>true,"data"=>$rows]);
     exit;
 }
@@ -1444,6 +1605,9 @@ function fetchDataWithFilters($con, $table, $where = [], $filters = [], $order_b
     $stmt->execute();
     $res = $stmt->get_result();
     $rows = $res->fetch_all(MYSQLI_ASSOC);
+    if ($table === 'notification') {
+        $rows = blfFilterAssignedEventNotifications($con, $rows);
+    }
 
     echo json_encode([
         "status" => true,
@@ -1506,6 +1670,9 @@ function searchDynamic($con, $input) {
 
     $res = $stmt->get_result();
     $rows = $res->fetch_all(MYSQLI_ASSOC);
+    if ($table === 'notification') {
+        $rows = blfFilterAssignedEventNotifications($con, $rows);
+    }
 
     echo json_encode([
         "status" => true,

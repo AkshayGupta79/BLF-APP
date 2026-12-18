@@ -2,16 +2,16 @@ import 'dart:async';
 import 'package:blf/app/services/app_session.dart';
 import 'package:blf/app/services/home_api.dart';
 import 'package:blf/app/services/app_cache_manager.dart';
-import 'package:blf/app/services/local_notification_service.dart';
 import 'package:blf/app/services/fcm_service.dart';
+import 'package:blf/app/services/session_guard.dart';
 import 'package:blf/app/modules/Referral/referral_api.dart';
 import 'package:blf/app/modules/Testimonials_Quick/testi_api.dart';
 import 'package:blf/app/modules/Community/Testimonials/testimonials_api.dart';
 import 'package:blf/app/modules/Community/Testimonials/testimonials_controller.dart';
 import 'package:blf/app/modules/Referral/referral_controller.dart';
+import 'package:blf/app/modules/P2P/p2p_api.dart';
 import 'package:blf/app/modules/P2P/p2p_controller.dart';
-import 'package:blf/app/modules/auth/controller/login_controller.dart';
-import 'package:blf/app/modules/auth/views/loginpage.dart';
+import 'package:blf/app/modules/Notification_Quick_Action/notification_api.dart';
 import 'package:blf/app/modules/Notification_Quick_Action/notification_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -21,6 +21,7 @@ import 'package:blf/utils/api_config.dart';
 class HomeController extends GetxController with WidgetsBindingObserver {
   /// ───────────────── HEADER INFO ─────────────────
   var userName = ''.obs;
+  var userEmail = ''.obs;
   var company = ''.obs;
   var status = 'Active'.obs;
   var dueDate = 'Due Date: 04/01/2021'.obs;
@@ -86,6 +87,9 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     try {
       if (userSno.value.isEmpty) return;
 
+      final isActive = await SessionGuard.verifyActiveAccount();
+      if (!isActive) return;
+
       // 1. Fetch fresh dashboard count metrics
       final dashboard = await HomeApi.fetchDashboard(userSno.value);
       _populateDashboardMetrics(dashboard);
@@ -95,7 +99,6 @@ class HomeController extends GetxController with WidgetsBindingObserver {
         userId: userSno.value,
       );
       meetingNotifications.value = notificationData;
-      await LocalNotificationService.showUnseenNotificationsList(notificationData);
       if (Get.isRegistered<NotificationController>()) {
         Get.find<NotificationController>().loadNotifications(silent: true);
       }
@@ -183,17 +186,12 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     final List<Map<String, dynamic>> filteredData = [];
     for (var item in rawData) {
       final uploadBy = (item["upload_by"] ?? "").toString().toLowerCase().trim();
-      if (uploadBy == "admin") {
-        final title = (item["notification_title"] ?? "").toString().toLowerCase().trim();
-        final rawDate = (item["notification_push_date"] ?? item["date"] ?? "").toString();
-        final cleanDate = rawDate.split(' ').first.split('T').first.trim();
-
-        final hasActive = activeAdminEvents.any((ae) {
-          final aeName = (ae["name"] ?? "").toString().toLowerCase().trim();
-          final aeDate = (ae["start_date_time"] ?? "").toString().trim();
-          return aeName == title && aeDate == cleanDate;
-        });
-
+      if (uploadBy == "admin" || uploadBy == "system") {
+        final hasActive = HomeApi.isNotificationAssignedActiveAdminEvent(
+          item,
+          activeAdminEvents,
+          userSno.value,
+        );
         if (hasActive) {
           filteredData.add(item);
         }
@@ -203,7 +201,6 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     }
 
     meetingNotifications.value = filteredData;
-    await LocalNotificationService.showUnseenNotificationsList(filteredData);
     await loadUpcomingEvents();
   }
 
@@ -352,43 +349,6 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  /// Account blocked by admin, or 1-year membership expired (auto-block ON)
-  bool _isMembershipBlocked(Map<String, dynamic> user) {
-    if (user["status"]?.toString() == "0") return true;
-    final expiry =
-        DateTime.tryParse((user["subscription_expired"] ?? "").toString().trim());
-    final autoBlock = user["auto_block_on_expiry"]?.toString() != "0";
-    if (expiry == null || !autoBlock) return false;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    // Admin-given grace access keeps the account usable till grace_until
-    final grace = DateTime.tryParse((user["grace_until"] ?? "").toString().trim());
-    if (grace != null && !grace.isBefore(today)) return false;
-    return DateTime(expiry.year, expiry.month, expiry.day).isBefore(today);
-  }
-
-  void _forceLogoutBlocked(Map<String, dynamic> user) {
-    final expiry =
-        DateTime.tryParse((user["subscription_expired"] ?? "").toString().trim());
-    final msg = expiry != null && expiry.isBefore(DateTime.now())
-        ? "Your BLF membership expired on ${DateFormat("dd MMM yyyy").format(expiry)}. Please contact admin to renew your membership."
-        : "Your account is blocked. Please contact admin.";
-
-    AppSession.clear();
-    Get.offAll(() {
-      Get.put(LoginController());
-      return LoginView();
-    });
-    Get.snackbar(
-      "Membership",
-      msg,
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.red.shade600,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 6),
-    );
-  }
-
   Future<void> loadHomeData() async {
     try {
       final userSnoSession = AppSession.userSno;
@@ -407,30 +367,61 @@ class HomeController extends GetxController with WidgetsBindingObserver {
         if (cachedGroupImg != null && cachedGroupImg.toString().isNotEmpty) {
           userGroupImageUrl.value = cachedGroupImg.toString();
         }
+        final cachedProfile = AppCacheManager.readMap("cached_user_profile_$userSnoSession");
+        if (cachedProfile != null) {
+          if (userName.value.isEmpty) {
+            userName.value = (cachedProfile["name"] ?? "").toString();
+          }
+          if (userEmail.value.isEmpty) {
+            userEmail.value = (cachedProfile["email"] ?? "").toString();
+          }
+          if (company.value.isEmpty) {
+            company.value = (cachedProfile["business_name"] ?? "").toString();
+          }
+          if (profileImageUrl.value.isEmpty) {
+            profileImageUrl.value = (cachedProfile["profile_image_url"] ?? "").toString();
+          }
+          if (userJoiningDate.value.isEmpty) {
+            userJoiningDate.value = (cachedProfile["joining_date"] ?? "").toString();
+          }
+        }
       }
 
       final userData = await HomeApi.fetchUser();
 
-      if (_isMembershipBlocked(userData)) {
-        _forceLogoutBlocked(userData);
+      if (SessionGuard.isMembershipBlocked(userData)) {
+        SessionGuard.forceLogoutBlocked(userData);
         return;
       }
 
       userName.value = userData["name"] ?? "";
+      userEmail.value = userData["email"] ?? "";
       company.value = userData["business_name"] ?? "";
       status.value = userData["status"] == 1 ? "Active" : "Inactive";
+      userJoiningDate.value = (userData["joining_date"] ?? userData["date"] ?? "")
+          .toString()
+          .split(' ')
+          .first
+          .split('T')
+          .first
+          .trim();
 
       nextMeeting.value = userData["date"] ?? "";
       meetingPlace.value = userData["business_address"] ?? "";
 
       userSno.value = userData["sno"].toString();
 
-      final String baseUrl = ApiConfig.baseUrl;
       final String imagePath = userData["profile_image"] ?? "";
 
-      if (imagePath.isNotEmpty) {
-        profileImageUrl.value = baseUrl + imagePath.replaceAll("../", "");
-      }
+      profileImageUrl.value = ApiConfig.resolveImageUrl(imagePath);
+
+      await AppCacheManager.write("cached_user_profile_${userSno.value}", {
+        "name": userName.value,
+        "email": userEmail.value,
+        "business_name": company.value,
+        "profile_image_url": profileImageUrl.value,
+        "joining_date": userJoiningDate.value,
+      });
 
       // ⚡ FAST: Load group details immediately so it doesn't wait for other calls!
       await loadUserGroupInfo(userSno.value);
@@ -452,6 +443,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
       }
 
       await loadReceivedReferralsAndAppreciation();
+      await loadP2PAndMonthlyMeetingMetrics();
     } catch (e) {
       debugPrint("API Error: $e");
     }
@@ -590,6 +582,20 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   var insideReferralReceived = 0.obs;
   var outsideReferralReceived = 0.obs;
   var p2pMeetingCount = 0.obs;
+  var p2pGivenCount = 0.obs;
+  var p2pReceivedCount = 0.obs;
+  List<Map<String, dynamic>> p2pGivenList = [];
+  List<Map<String, dynamic>> p2pReceivedList = [];
+
+  var monthlyMeetingTotal = 0.obs;
+  var monthlyMeetingPresent = 0.obs;
+  var monthlyMeetingSubstitute = 0.obs;
+  var monthlyMeetingAbsent = 0.obs;
+  var monthlyMeetingMedical = 0.obs;
+  var userJoiningDate = ''.obs;
+  List<Map<String, dynamic>> _monthlyMeetingEvents = [];
+  List<Map<String, dynamic>> _monthlyMeetingNotifs = [];
+
   var productAppreciationCount = 0.obs;
   var productAppreciationGivenCount = 0.obs;
   var productAppreciationReceivedCount = 0.obs;
@@ -700,9 +706,12 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     final currentUserId = userSno.value.trim();
 
     for (var ae in activeAdminEvents) {
-      // User assignment check: If specific users are set, only show to targeted users
+      // User assignment check: only show to assigned users (empty = nobody assigned)
       final String targetUserIdsRaw = (ae["user_id"] ?? "").toString().trim();
-      if (targetUserIdsRaw.isNotEmpty && targetUserIdsRaw != "all" && targetUserIdsRaw != "0") {
+      if (targetUserIdsRaw.isEmpty) {
+        continue;
+      }
+      if (targetUserIdsRaw != "all" && targetUserIdsRaw != "0") {
         final List<String> targetIds = targetUserIdsRaw
             .split(',')
             .map((id) => id.trim())
@@ -724,10 +733,16 @@ class HomeController extends GetxController with WidgetsBindingObserver {
       final String cleanStartDate = rawStartDate.split(' ').first.split('T').first.trim();
 
       // Cross-reference user's notification to read attendance status
+      final String aeSno = (ae["sno"] ?? "").toString().trim();
       Map<String, dynamic>? matchingNotif;
       for (var n in rawData) {
         final nUploadBy = (n["upload_by"] ?? "").toString().toLowerCase().trim();
         if (nUploadBy != "admin" && nUploadBy != "system") continue;
+        final nEventId = (n["event_id"] ?? "").toString().trim();
+        if (aeSno.isNotEmpty && nEventId.isNotEmpty && nEventId != "0" && nEventId == aeSno) {
+          matchingNotif = n;
+          break;
+        }
         final nTitle = (n["notification_title"] ?? "").toString().toLowerCase().trim();
         final aeTitle = (ae["name"] ?? "").toString().toLowerCase().trim();
         final nDate = (n["notification_push_date"] ?? n["date"] ?? "").toString().split(' ').first.split('T').first.trim();
@@ -740,6 +755,8 @@ class HomeController extends GetxController with WidgetsBindingObserver {
       final int eventSno = int.tryParse(matchingNotif?["sno"]?.toString() ?? ae["sno"]?.toString() ?? "0") ?? 0;
       final String attendStatus = (matchingNotif?["attend_status"] ?? "").toString();
       final String attendRemark = (matchingNotif?["attend_remark"] ?? "").toString();
+      final String actualStatus = (matchingNotif?["actual_status"] ?? "").toString();
+      final String actualUpdatedAt = (matchingNotif?["actual_updated_at"] ?? "").toString();
 
       final String location = (ae["location"] ?? "").toString().trim();
       final String about = (ae["about_event"] ?? "").toString().trim();
@@ -762,6 +779,8 @@ class HomeController extends GetxController with WidgetsBindingObserver {
         "is_meeting": true,
         "attend_status": attendStatus,
         "attend_remark": attendRemark,
+        "actual_status": actualStatus,
+        "actual_updated_at": actualUpdatedAt,
         "icon": Icons.groups_rounded,
       });
     }
@@ -1181,6 +1200,172 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     }
 
     slips[3]['displayValue'].value = productAppreciationCount.value.toString();
+    _recomputeP2PAndMeetingMetrics();
+  }
+
+  bool _matchesActivePeriodFilter(String rawDate) {
+    final clean = rawDate.split(' ').first.split('T').first.trim();
+    if (selectedMonth.value != null && selectedMonth.value!.isNotEmpty) {
+      const Map<String, String> monthMap = {
+        'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+        'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+        'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12',
+      };
+      final targetMonthNum = monthMap[selectedMonth.value] ?? selectedMonth.value;
+      if (clean.length >= 7) {
+        return clean.substring(5, 7) == targetMonthNum;
+      }
+      return false;
+    }
+    if (selectedPeriod.value.isNotEmpty) {
+      final int months = int.tryParse(selectedPeriod.value.split(" ")[0]) ?? 3;
+      final now = DateTime.now();
+      final cutoff = DateTime(now.year, now.month - months + 1, 1);
+      final parsed = DateTime.tryParse(clean);
+      if (parsed == null) return true;
+      return !parsed.isBefore(cutoff);
+    }
+    return true;
+  }
+
+  Future<void> loadP2PAndMonthlyMeetingMetrics() async {
+    if (userSno.value.isEmpty) return;
+    try {
+      final results = await Future.wait([
+        P2PApi.fetchMeetings(userId: userSno.value)
+            .catchError((_) => <Map<String, dynamic>>[]),
+        P2PApi.fetchReceivedMeetings(userId: userSno.value)
+            .catchError((_) => <Map<String, dynamic>>[]),
+        HomeApi.fetchActiveAdminEvents()
+            .catchError((_) => <Map<String, dynamic>>[]),
+        NotificationApi.fetchNotifications(userId: userSno.value)
+            .catchError((_) => <Map<String, dynamic>>[]),
+      ]);
+
+      p2pGivenList = results[0];
+      p2pReceivedList = results[1];
+      _monthlyMeetingEvents = results[2];
+      _monthlyMeetingNotifs = results[3];
+
+      _recomputeP2PAndMeetingMetrics();
+    } catch (e) {
+      debugPrint("Error loading P2P & Monthly Meeting metrics: $e");
+    }
+  }
+
+  void _recomputeP2PAndMeetingMetrics() {
+    // 1. P2P Logged by Me & Logged with Me
+    if (p2pGivenList.isNotEmpty || p2pReceivedList.isNotEmpty) {
+      int giv = 0;
+      for (final m in p2pGivenList) {
+        final d = (m["meeting_date"] ?? m["date"] ?? "").toString();
+        if (_matchesActivePeriodFilter(d)) giv++;
+      }
+      int rec = 0;
+      for (final m in p2pReceivedList) {
+        final d = (m["meeting_date"] ?? m["date"] ?? "").toString();
+        if (_matchesActivePeriodFilter(d)) rec++;
+      }
+      p2pGivenCount.value = giv;
+      p2pReceivedCount.value = rec;
+    } else {
+      p2pGivenCount.value = p2pMeetingCount.value;
+    }
+
+    // 2. Admin Events — Monthly Meetings (since joining date)
+    final currentUid = userSno.value.trim();
+    final joinDate = DateTime.tryParse(userJoiningDate.value.trim());
+    int mTotal = 0;
+    int mPresent = 0;
+    int mSubstitute = 0;
+    int mAbsent = 0;
+    int mMedical = 0;
+
+    for (final ae in _monthlyMeetingEvents) {
+      final tag = (ae["event_tag"] ?? "").toString().toLowerCase().trim();
+      final name = (ae["name"] ?? "").toString().toLowerCase().trim();
+      final isMonthly = tag == "monthly meeting" ||
+          (tag.isEmpty && name.contains("monthly meeting"));
+      if (!isMonthly) continue;
+
+      final targetUsers = (ae["user_id"] ?? "").toString().trim();
+      if (targetUsers.isEmpty) continue;
+      if (targetUsers != "all" && targetUsers != "0") {
+        final ids = targetUsers
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        if (!ids.contains(currentUid)) continue;
+      }
+
+      final rawStart =
+          (ae["start_date_time"] ?? ae["date"] ?? "").toString().trim();
+      final cleanStart = rawStart.split(' ').first.split('T').first.trim();
+      final eventDate = DateTime.tryParse(cleanStart);
+      if (joinDate != null && eventDate != null) {
+        final joinDay = DateTime(joinDate.year, joinDate.month, joinDate.day);
+        final evDay = DateTime(eventDate.year, eventDate.month, eventDate.day);
+        if (evDay.isBefore(joinDay)) continue;
+      }
+
+      if (!_matchesActivePeriodFilter(cleanStart)) continue;
+
+      mTotal++;
+
+      final aeSno = (ae["sno"] ?? "").toString().trim();
+      Map<String, dynamic>? matchedNotif;
+      for (final n in _monthlyMeetingNotifs) {
+        final upBy = (n["upload_by"] ?? "").toString().toLowerCase().trim();
+        if (upBy != "admin" && upBy != "system") continue;
+        final nEvId = (n["event_id"] ?? "").toString().trim();
+        if (aeSno.isNotEmpty && nEvId.isNotEmpty && nEvId != "0" && nEvId == aeSno) {
+          matchedNotif = n;
+          break;
+        }
+        final nTitle = (n["notification_title"] ?? "").toString().toLowerCase().trim();
+        final nDate = (n["notification_push_date"] ?? n["date"] ?? "")
+            .toString()
+            .split(' ')
+            .first
+            .split('T')
+            .first
+            .trim();
+        if (nTitle == name && nDate == cleanStart) {
+          matchedNotif = n;
+          break;
+        }
+      }
+
+      // Only count Admin-confirmed Meeting Day Status (actual_status), not unverified member punches
+      final actual = (matchedNotif?["actual_status"] ?? "")
+          .toString()
+          .toLowerCase()
+          .trim();
+      if (actual.isEmpty || actual == "0" || actual == "pending") {
+        continue;
+      }
+
+      if (actual == "present" || actual == "attended") {
+        mPresent++;
+      } else if (actual == "substitute" || actual == "substitute attended") {
+        mSubstitute++;
+      } else if (actual == "absent" ||
+          actual == "no-show" ||
+          actual == "no show" ||
+          actual == "uninformed absent") {
+        mAbsent++;
+      } else if (actual == "medical emergency" ||
+          actual == "excused absent") {
+        mMedical++;
+      }
+    }
+
+    monthlyMeetingTotal.value = mTotal;
+    monthlyMeetingPresent.value = mPresent;
+    monthlyMeetingSubstitute.value = mSubstitute;
+    monthlyMeetingAbsent.value = mAbsent;
+    monthlyMeetingMedical.value = mMedical;
   }
 
   void resetValues() {
@@ -1200,6 +1385,13 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     outsideReferralCount.value = 0;
     insideReferralCount.value = 0;
     p2pMeetingCount.value = 0;
+    p2pGivenCount.value = 0;
+    p2pReceivedCount.value = 0;
+    monthlyMeetingTotal.value = 0;
+    monthlyMeetingPresent.value = 0;
+    monthlyMeetingSubstitute.value = 0;
+    monthlyMeetingAbsent.value = 0;
+    monthlyMeetingMedical.value = 0;
     productAppreciationCount.value = 0;
 
     for (final stat in stats) {

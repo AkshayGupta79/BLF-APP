@@ -6,9 +6,6 @@ class GroupsApi {
   static const String apiUrl =
       "${ApiConfig.baseUrl}api/index.php";
 
-  static const String imageBaseUrl =
-      "${ApiConfig.baseUrl}img/";
-
   static Future<List<Map<String, dynamic>>> fetchGroups() async {
     final response = await http.post(
       Uri.parse(apiUrl),
@@ -23,12 +20,9 @@ class GroupsApi {
         List list = jsonData["data"];
 
         return list.map<Map<String, dynamic>>((g) {
-          String img = g["profile_image"] ?? "";
-          img = img.replaceAll("../img/", "");
-
           return {
             "sno": g["sno"],
-            "icon": imageBaseUrl + img,
+            "icon": ApiConfig.resolveImageUrl(g["profile_image"]),
             "name": g["name"] ?? "",
             "since": g["since_year"] ?? "",
             "description": g["group_description"] ?? "",

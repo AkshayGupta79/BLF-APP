@@ -339,16 +339,6 @@ class CustomDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildAppVersion() {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Text(
-        "Version 1.0.0",
-        style: GoogleFonts.kumbhSans(fontSize: 12, color: Colors.grey[500]),
-      ),
-    );
-  }
-
   void _showLogoutConfirmation(BuildContext context) {
     showDialog(
       context: context,

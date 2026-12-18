@@ -209,6 +209,12 @@ require_once 'subscription_check.php';
                                 <i class="ri-questionnaire-line"></i> <span>Support Enquiries</span>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link <?php echo ($current_page == 'mail_logs.php') ? 'active' : ''; ?>" href="mail_logs.php">
+                                <i class="ri-mail-send-line"></i> <span>Mail Logs</span>
+                            </a>
+                        </li>
                         
                         <li class="nav-item">
                             <a class="nav-link <?php echo ($current_page == 'role_login.php') ? 'active' : ''; ?>" href="role_login.php">

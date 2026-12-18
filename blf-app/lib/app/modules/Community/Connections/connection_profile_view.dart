@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../../utils/api_config.dart';
 import '../../../../utils/app_colors.dart';
 import '../../../../widgets/custom_appbar.dart';
 import '../../../services/member_activity_service.dart';
@@ -175,9 +176,7 @@ class _ConnectionProfileViewState extends State<ConnectionProfileView> {
               child: user.image.isEmpty
                   ? const Icon(Icons.person, size: 50, color: AppColors.primaryDark)
                   : Image.network(
-                      user.image.startsWith("http")
-                          ? user.image
-                          : "${SearchUser.imageBase}${user.image}",
+                      ApiConfig.resolveImageUrl(user.image),
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const Icon(
                         Icons.person,

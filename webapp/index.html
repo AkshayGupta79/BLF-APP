@@ -214,142 +214,161 @@
                         </div>
                     </div>
 
-                    <!-- Business Performance (Matching Flutter TimePeriodSection 6 Punch-KPI Grid) -->
+                    <!-- Business Performance Section (Matching Mobile App UI) -->
                     <div class="performance-card">
-                        <div class="card-header-custom">
-                            <div class="card-title-custom">
-                                <i class="ri-insights-fill text-primary" style="font-size: 22px;"></i>
-                                Business Performance
-                            </div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <div class="period-buttons">
-                                    <button class="period-btn active" data-period="3">3 Months</button>
-                                    <button class="period-btn" data-period="6">6 Months</button>
-                                    <button class="period-btn" data-period="12">12 Months</button>
-                                </div>
-                                <select id="perf-month-select" class="form-select form-select-sm" style="width: auto; font-size: 13px; font-weight: 600;">
-                                    <option value="">Month Filter (All)</option>
-                                    <option value="01">Jan</option>
-                                    <option value="02">Feb</option>
-                                    <option value="03">Mar</option>
-                                    <option value="04">Apr</option>
-                                    <option value="05">May</option>
-                                    <option value="06">Jun</option>
-                                    <option value="07">Jul</option>
-                                    <option value="08">Aug</option>
-                                    <option value="09">Sep</option>
-                                    <option value="10">Oct</option>
-                                    <option value="11">Nov</option>
-                                    <option value="12">Dec</option>
-                                </select>
-                                <button id="btn-clear-month-filter" class="btn btn-outline-danger btn-sm d-none" style="font-size: 12px;">
-                                    <i class="ri-close-line"></i> Clear
-                                </button>
+                        <div class="perf-header-row">
+                            <div class="perf-title-wrap">
+                                <span class="perf-title-icon"><i class="ri-line-chart-line"></i></span>
+                                <h3 class="perf-title-text mb-0">Business Performance</h3>
                             </div>
                         </div>
 
-                        <!-- 6 Punch-Themed KPI Cards (Matching Flutter TimePeriodSection) -->
+                        <!-- Full-width Segmented Period Bar -->
+                        <div class="period-buttons perf-period-bar">
+                            <button class="period-btn active" data-period="3">3 Months</button>
+                            <button class="period-btn" data-period="6">6 Months</button>
+                            <button class="period-btn" data-period="12">12 Months</button>
+                        </div>
+
+                        <!-- Full-width Month Selector -->
+                        <div class="perf-month-bar">
+                            <i class="ri-calendar-2-line text-muted"></i>
+                            <select id="perf-month-select" class="perf-month-select">
+                                <option value="">Select Month</option>
+                                <option value="01">January</option>
+                                <option value="02">February</option>
+                                <option value="03">March</option>
+                                <option value="04">April</option>
+                                <option value="05">May</option>
+                                <option value="06">June</option>
+                                <option value="07">July</option>
+                                <option value="08">August</option>
+                                <option value="09">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                            <button id="btn-clear-month-filter" class="btn btn-outline-danger btn-sm d-none ms-2" style="font-size: 12px; border-radius: 8px;">
+                                <i class="ri-close-line"></i> Clear
+                            </button>
+                        </div>
+
+                        <!-- 6 Punch-Themed KPI Cards (2x3 Soft Sage Grid) -->
                         <div class="punch-kpi-grid">
                             <!-- Card 1: BAC GIVEN -->
-                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('tyfcb');">
-                                <div>
-                                    <div class="punch-kpi-title">BAC GIVEN</div>
-                                    <div class="punch-kpi-count" id="kpi-bac-given-count">0</div>
-                                    <div class="punch-kpi-amount" id="kpi-bac-given-amount">₹ 0</div>
-                                    <div class="punch-kpi-subtitle">Thank You notes passed</div>
+                            <div class="punch-kpi-card" onclick="App.switchSlipsTab('tyfcb', 'given');">
+                                <div class="punch-kpi-head">
+                                    <span class="punch-kpi-mini-icon"><i class="ri-hand-heart-line"></i></span>
+                                    <span class="punch-kpi-title">BAC GIVEN</span>
                                 </div>
-                                <div class="punch-kpi-icon-box" style="background: #DEF7EC; color: #047857;">
-                                    <i class="ri-hand-heart-line"></i>
+                                <div class="punch-kpi-bottom">
+                                    <span class="punch-kpi-count" id="kpi-bac-given-count">0</span>
+                                    <span class="punch-kpi-pill d-none" id="kpi-bac-given-amount">₹0</span>
                                 </div>
                             </div>
 
                             <!-- Card 2: BAC RECEIVED -->
-                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('tyfcb');">
-                                <div>
-                                    <div class="punch-kpi-title">BAC RECEIVED</div>
-                                    <div class="punch-kpi-count" id="kpi-bac-received-count">0</div>
-                                    <div class="punch-kpi-amount" id="kpi-bac-received-amount">₹ 0</div>
-                                    <div class="punch-kpi-subtitle">Revenue received from network</div>
+                            <div class="punch-kpi-card" onclick="App.switchSlipsTab('tyfcb', 'received');">
+                                <div class="punch-kpi-head">
+                                    <span class="punch-kpi-mini-icon"><i class="ri-shake-hands-line"></i></span>
+                                    <span class="punch-kpi-title">BAC RECEIVED</span>
                                 </div>
-                                <div class="punch-kpi-icon-box" style="background: #E0F2FE; color: #0284C7;">
-                                    <i class="ri-shake-hands-line"></i>
+                                <div class="punch-kpi-bottom">
+                                    <span class="punch-kpi-count" id="kpi-bac-received-count">0</span>
+                                    <span class="punch-kpi-pill d-none" id="kpi-bac-received-amount">₹0</span>
                                 </div>
                             </div>
 
                             <!-- Card 3: REFERRAL GIVEN -->
-                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('referrals-given');">
-                                <div>
-                                    <div class="punch-kpi-title">REFERRAL GIVEN</div>
-                                    <div class="punch-kpi-count text-primary" id="kpi-ref-given-total">0</div>
-                                    <div class="punch-kpi-subtitle fw-semibold" id="kpi-ref-given-sub">Inside: 0 | Outside: 0</div>
+                            <div class="punch-kpi-card" onclick="App.switchSlipsTab('referrals-given');">
+                                <div class="punch-kpi-head">
+                                    <span class="punch-kpi-mini-icon"><i class="ri-arrow-right-up-line"></i></span>
+                                    <span class="punch-kpi-title">REFERRAL GIVEN</span>
                                 </div>
-                                <div class="punch-kpi-icon-box" style="background: #E0E7FF; color: #4338CA;">
-                                    <i class="ri-arrow-right-up-line"></i>
+                                <div class="punch-kpi-bottom">
+                                    <span class="punch-kpi-count" id="kpi-ref-given-total">0</span>
+                                    <span class="punch-kpi-pill" id="kpi-ref-given-sub">Inside: 0 | Outside: 0</span>
                                 </div>
                             </div>
 
                             <!-- Card 4: REFERRAL RECEIVED -->
-                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('referrals-received');">
-                                <div>
-                                    <div class="punch-kpi-title">REFERRAL RECEIVED</div>
-                                    <div class="punch-kpi-count" style="color: #6366F1;" id="kpi-ref-received-count">0</div>
-                                    <div class="punch-kpi-subtitle">Qualified leads passed to you</div>
+                            <div class="punch-kpi-card" onclick="App.switchSlipsTab('referrals-received');">
+                                <div class="punch-kpi-head">
+                                    <span class="punch-kpi-mini-icon"><i class="ri-arrow-left-down-line"></i></span>
+                                    <span class="punch-kpi-title">REFERRAL RECEIVED</span>
                                 </div>
-                                <div class="punch-kpi-icon-box" style="background: #EDE9FE; color: #7C3AED;">
-                                    <i class="ri-arrow-left-down-line"></i>
+                                <div class="punch-kpi-bottom">
+                                    <span class="punch-kpi-count" id="kpi-ref-received-count">0</span>
                                 </div>
                             </div>
 
                             <!-- Card 5: P2P MEETINGS -->
-                            <div class="punch-kpi-card" onclick="App.switchView('slips-history'); App.switchSlipsTab('meetings');">
-                                <div>
-                                    <div class="punch-kpi-title">P2P MEETINGS</div>
-                                    <div class="punch-kpi-count text-dark" id="kpi-p2p-count">0</div>
-                                    <div class="punch-kpi-subtitle">1-to-1 business discussions</div>
+                            <div class="punch-kpi-card" onclick="App.switchSlipsTab('meetings', 'by_me');">
+                                <div class="punch-kpi-head">
+                                    <span class="punch-kpi-mini-icon"><i class="ri-group-line"></i></span>
+                                    <span class="punch-kpi-title">P2P MEETINGS</span>
                                 </div>
-                                <div class="punch-kpi-icon-box" style="background: #FEF3C7; color: #B45309;">
-                                    <i class="ri-user-shared-line"></i>
+                                <div class="punch-kpi-bottom">
+                                    <span class="punch-kpi-count" id="kpi-p2p-count">0</span>
                                 </div>
                             </div>
 
-                            <!-- Card 6: VISITORS & APPRECIATION -->
-                            <div class="punch-kpi-card" onclick="App.openPunchModal('visitor');">
-                                <div>
-                                    <div class="punch-kpi-title">VISITORS BROUGHT</div>
-                                    <div class="punch-kpi-count text-warning" id="kpi-visitors-count">0</div>
-                                    <div class="punch-kpi-subtitle">Prospective members invited</div>
+                            <!-- Card 6: PRODUCT APPRECIATION -->
+                            <div class="punch-kpi-card" onclick="App.switchSlipsTab('appreciations', 'received');">
+                                <div class="punch-kpi-head">
+                                    <span class="punch-kpi-mini-icon"><i class="ri-thumb-up-line"></i></span>
+                                    <span class="punch-kpi-title">PRODUCT APPRECIATION</span>
                                 </div>
-                                <div class="punch-kpi-icon-box" style="background: #FEE2E2; color: #DC2626;">
-                                    <i class="ri-group-line"></i>
+                                <div class="punch-appreciation-split">
+                                    <div class="punch-appreciation-box">
+                                        <span class="punch-appreciation-label">GIVEN</span>
+                                        <span class="punch-appreciation-val" id="kpi-appreciation-given">0</span>
+                                    </div>
+                                    <div class="punch-appreciation-box">
+                                        <span class="punch-appreciation-label">RECEIVED</span>
+                                        <span class="punch-appreciation-val" id="kpi-appreciation-received">0</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Quick Punch Slips Launchpad -->
-                    <div class="section-title mb-3 fw-bold" style="font-size: 18px;">
-                        <i class="ri-apps-2-line text-primary me-1"></i> Quick Punch Slips
-                    </div>
-                    <div class="quick-punch-grid">
-                        <div class="quick-punch-item" onclick="App.openPunchModal('referral')">
-                            <div class="quick-punch-icon"><i class="ri-send-plane-fill"></i></div>
-                            <strong>Referral</strong>
-                            <p>Give Inside / Outside referral</p>
-                        </div>
-                        <div class="quick-punch-item" onclick="App.openPunchModal('meeting')">
-                            <div class="quick-punch-icon"><i class="ri-user-voice-fill"></i></div>
-                            <strong>1-to-1 Meeting</strong>
-                            <p>Log P2P business meeting</p>
-                        </div>
-                        <div class="quick-punch-item" onclick="App.openPunchModal('tyfcb')">
-                            <div class="quick-punch-icon"><i class="ri-hand-coin-fill"></i></div>
-                            <strong>TYFCB Note</strong>
-                            <p>Thank for closed revenue</p>
-                        </div>
-                        <div class="quick-punch-item" onclick="App.openPunchModal('visitor')">
-                            <div class="quick-punch-icon"><i class="ri-user-add-fill"></i></div>
-                            <strong>Register Visitor</strong>
-                            <p>Invite prospective member</p>
+                    <!-- Quick Actions Card (Matching Mobile App UI) -->
+                    <div class="quick-actions-card">
+                        <div class="quick-actions-title">QUICK ACTIONS</div>
+                        <div class="quick-punch-grid">
+                            <div class="quick-punch-item" onclick="App.switchSlipsTab('tyfcb', 'received')">
+                                <div class="quick-punch-icon"><i class="ri-shake-hands-fill"></i></div>
+                                <span>BAC</span>
+                            </div>
+                            <div class="quick-punch-item" onclick="App.switchSlipsTab('referrals-received')">
+                                <div class="quick-punch-icon"><i class="ri-add-circle-fill"></i></div>
+                                <span>Referral</span>
+                            </div>
+                            <div class="quick-punch-item" onclick="App.switchSlipsTab('meetings', 'with_me')">
+                                <div class="quick-punch-icon"><i class="ri-group-fill"></i></div>
+                                <span>P2P</span>
+                            </div>
+                            <div class="quick-punch-item" onclick="App.switchView('events')">
+                                <div class="quick-punch-icon"><i class="ri-calendar-event-fill"></i></div>
+                                <span>Events</span>
+                            </div>
+                            <div class="quick-punch-item" onclick="App.switchSlipsTab('appreciations', 'given')">
+                                <div class="quick-punch-icon"><i class="ri-hand-heart-fill"></i></div>
+                                <span>Product Appreciations</span>
+                            </div>
+                            <div class="quick-punch-item" onclick="App.switchView('groups')">
+                                <div class="quick-punch-icon"><i class="ri-community-fill"></i></div>
+                                <span>Groups</span>
+                            </div>
+                            <div class="quick-punch-item" onclick="App.switchView('gallery')">
+                                <div class="quick-punch-icon"><i class="ri-gallery-fill"></i></div>
+                                <span>Gallery</span>
+                            </div>
+                            <div class="quick-punch-item" onclick="App.switchView('visitors')">
+                                <div class="quick-punch-icon"><i class="ri-user-add-fill"></i></div>
+                                <span>Invite Visitor</span>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -370,12 +389,12 @@
                     <ul class="nav nav-pills mb-3 border-bottom pb-2" id="slipsTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="tab-ref-given-btn" data-bs-toggle="pill" data-bs-target="#tab-ref-given" type="button" role="tab">
-                                <i class="ri-share-forward-line me-1"></i> Referrals Given
+                                <i class="ri-share-forward-line me-1"></i> Referrals Given (<span id="count-ref-given-tab">0</span>)
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="tab-ref-received-btn" data-bs-toggle="pill" data-bs-target="#tab-ref-received" type="button" role="tab">
-                                <i class="ri-inbox-archive-line me-1"></i> Referrals Received
+                                <i class="ri-inbox-archive-line me-1"></i> Referrals Received (<span id="count-ref-received-tab">0</span>)
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
@@ -388,11 +407,25 @@
                                 <i class="ri-money-dollar-circle-line me-1"></i> TYFCB Notes
                             </button>
                         </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-appreciations-btn" data-bs-toggle="pill" data-bs-target="#tab-appreciations" type="button" role="tab">
+                                <i class="ri-thumb-up-line me-1"></i> Appreciations
+                            </button>
+                        </li>
                     </ul>
 
                     <div class="tab-content" id="slipsTabsContent">
                         <!-- Referrals Given Tab -->
                         <div class="tab-pane fade show active" id="tab-ref-given" role="tabpanel">
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 active" id="filter-ref-given-all" onclick="App.setReferralFilter('given', 'all')">All (<span id="count-ref-given-all">0</span>)</button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="filter-ref-given-converted" onclick="App.setReferralFilter('given', 'converted')">✅ Converted (<span id="count-ref-given-converted">0</span>)</button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="filter-ref-given-pipeline" onclick="App.setReferralFilter('given', 'pipeline')">⏳ In Pipeline (<span id="count-ref-given-pipeline">0</span>)</button>
+                            </div>
+                            <div class="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 mb-3 rounded-3" id="ref-given-conversion-bar" style="background: #edf8f4; border-color: #b7e4d1; color: #0f6f50; font-size: 13px;">
+                                <span class="fw-bold"><i class="ri-line-chart-line me-1"></i> Conversion Rate: <span id="ref-given-conv-rate">0%</span></span>
+                                <span class="fw-semibold" id="ref-given-conv-summary">0 Won &bull; 0 Pending</span>
+                            </div>
                             <div class="custom-table-container">
                                 <table class="table table-custom">
                                     <thead>
@@ -403,7 +436,7 @@
                                             <th>Type</th>
                                             <th>Remarks</th>
                                             <th>Status</th>
-                                            <th>Share</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-referrals-given-body">
@@ -415,6 +448,15 @@
 
                         <!-- Referrals Received Tab -->
                         <div class="tab-pane fade" id="tab-ref-received" role="tabpanel">
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 active" id="filter-ref-rec-all" onclick="App.setReferralFilter('received', 'all')">All (<span id="count-ref-rec-all">0</span>)</button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="filter-ref-rec-converted" onclick="App.setReferralFilter('received', 'converted')">✅ Converted (<span id="count-ref-rec-converted">0</span>)</button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="filter-ref-rec-pipeline" onclick="App.setReferralFilter('received', 'pipeline')">⏳ In Pipeline (<span id="count-ref-rec-pipeline">0</span>)</button>
+                            </div>
+                            <div class="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 mb-3 rounded-3" id="ref-rec-conversion-bar" style="background: #edf8f4; border-color: #b7e4d1; color: #0f6f50; font-size: 13px;">
+                                <span class="fw-bold"><i class="ri-line-chart-line me-1"></i> Conversion Rate: <span id="ref-rec-conv-rate">0%</span></span>
+                                <span class="fw-semibold" id="ref-rec-conv-summary">0 Won &bull; 0 Pending</span>
+                            </div>
                             <div class="custom-table-container">
                                 <table class="table table-custom">
                                     <thead>
@@ -424,8 +466,7 @@
                                             <th>Client Details</th>
                                             <th>Remarks</th>
                                             <th>Status</th>
-                                            <th>Action</th>
-                                            <th>Share</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-referrals-received-body">
@@ -455,7 +496,7 @@
                                             <th>Location</th>
                                             <th>Discussion Topics</th>
                                             <th>Status</th>
-                                            <th>Share</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-meetings-body">
@@ -468,13 +509,19 @@
                         <!-- TYFCB / BAC Notes Tab (Matching Flutter TestimonialsPage Dual Sub-Tabs) -->
                         <div class="tab-pane fade" id="tab-tyfcb" role="tabpanel">
                             <!-- Dual Sub-Pills -->
-                            <div class="d-flex gap-2 mb-3">
+                            <div class="d-flex gap-2 mb-2">
                                 <button class="btn btn-sm btn-outline-primary active" id="subtab-tyfcb-given" onclick="App.toggleTyfcbSubTab('given')">
                                     <i class="ri-hand-heart-line me-1"></i> Given (<span id="count-tyfcb-given">0</span>)
                                 </button>
                                 <button class="btn btn-sm btn-outline-primary" id="subtab-tyfcb-received" onclick="App.toggleTyfcbSubTab('received')">
                                     <i class="ri-shake-hands-line me-1"></i> Received (<span id="count-tyfcb-received">0</span>)
                                 </button>
+                            </div>
+                            <!-- BAC Source Filter Pills (Matching App Screenshot) -->
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 active" id="filter-tyfcb-all" onclick="App.setTyfcbFilter('all')">All (<span id="count-tyfcb-filter-all">0</span>)</button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="filter-tyfcb-referral" onclick="App.setTyfcbFilter('referral')">🔗 From Referral (<span id="count-tyfcb-filter-ref">0</span>)</button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="filter-tyfcb-direct" onclick="App.setTyfcbFilter('direct')">💼 Direct (<span id="count-tyfcb-filter-direct">0</span>)</button>
                             </div>
                             <div class="custom-table-container">
                                 <table class="table table-custom">
@@ -485,11 +532,38 @@
                                             <th>Amount (₹)</th>
                                             <th>Business Type</th>
                                             <th>Remarks</th>
-                                            <th>Share</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tyfcb-body">
                                         <tr><td colspan="6" class="text-center text-muted py-4">Loading TYFCB notes...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Product Appreciations / Testimonials Tab -->
+                        <div class="tab-pane fade" id="tab-appreciations" role="tabpanel">
+                            <div class="d-flex gap-2 mb-3">
+                                <button class="btn btn-sm btn-outline-primary active" id="subtab-app-received" onclick="App.toggleAppreciationSubTab('received')">
+                                    <i class="ri-star-line me-1"></i> Received (<span id="count-app-received">0</span>)
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" id="subtab-app-given" onclick="App.toggleAppreciationSubTab('given')">
+                                    <i class="ri-hand-heart-line me-1"></i> Given (<span id="count-app-given">0</span>)
+                                </button>
+                            </div>
+                            <div class="custom-table-container">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th id="app-partner-header">Received From</th>
+                                            <th>Testimonial / Appreciation Message</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-appreciations-body">
+                                        <tr><td colspan="4" class="text-center text-muted py-4">Loading appreciations...</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -535,7 +609,7 @@
                                             <th>Company & Category</th>
                                             <th>Contact</th>
                                             <th>Status</th>
-                                            <th>Follow-up</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-visitors-body">
@@ -615,22 +689,60 @@
                 <!-- ════════════════════ VIEW: EVENTS & NOTICES (Matching Flutter NotificationScreen) ════════════════════ -->
                 <section id="view-events" class="portal-view d-none">
                     <div class="mb-4">
-                        <h2 class="fw-bold" style="font-size: 24px;">Events, Conclaves & Notices</h2>
-                        <p class="text-muted mb-0" style="font-size: 14px;">Official BLF conclaves, national summits, training workshops, and chapter notices.</p>
+                        <h2 class="fw-bold" style="font-size: 24px;">Events & Notifications</h2>
+                        <p class="text-muted mb-0" style="font-size: 14px;">Official BLF admin events and your personal received punch notifications.</p>
                     </div>
 
-                    <div class="row g-4" id="events-grid">
-                        <div class="col-12 text-center text-muted py-5">Loading events and notices...</div>
+                    <ul class="nav nav-pills nav-justified mb-3" id="eventsTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-admin-events-btn" data-bs-toggle="pill" data-bs-target="#pane-admin-events" type="button" role="tab">
+                                <i class="ri-shield-user-line me-1"></i> Admin Events
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-personal-events-btn" data-bs-toggle="pill" data-bs-target="#pane-personal-events" type="button" role="tab">
+                                <i class="ri-user-line me-1"></i> Personal Events (<span id="count-personal-events">0</span>)
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="pane-admin-events" role="tabpanel">
+                            <div class="row g-4" id="events-grid">
+                                <div class="col-12 text-center text-muted py-5">Loading events and notices...</div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="pane-personal-events" role="tabpanel">
+                            <div class="d-flex gap-2 mb-3">
+                                <button class="btn btn-sm btn-outline-primary active" id="subtab-personal-received" onclick="App.togglePersonalEventsSubTab('received')">
+                                    <i class="ri-mail-unread-line me-1"></i> Received Punch Data (<span id="count-personal-received">0</span>)
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" id="subtab-personal-created" onclick="App.togglePersonalEventsSubTab('created')">
+                                    <i class="ri-calendar-check-line me-1"></i> My Created Events (<span id="count-personal-created">0</span>)
+                                </button>
+                            </div>
+                            <div class="d-flex flex-column gap-3" id="personal-events-list">
+                                <div class="text-center text-muted py-5">Loading personal notifications...</div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
                 <!-- ════════════════════ VIEW: CHAPTERS & GROUPS (Matching Flutter Groups_View) ════════════════════ -->
                 <section id="view-groups" class="portal-view d-none">
-                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
-                            <h2 class="fw-bold" style="font-size: 24px;">BLF Chapters & Leadership</h2>
+                            <h2 class="fw-bold" style="font-size: 24px;">Groups & Chapters</h2>
                             <p class="text-muted mb-0" style="font-size: 14px;">Browse active chapters across regions, meeting timings, venues, and leadership teams.</p>
                         </div>
+                        <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="btn-toggle-my-groups" onclick="App.toggleMyGroupsOnly()">
+                            <i class="ri-group-line me-1"></i> My Groups
+                        </button>
+                    </div>
+
+                    <div class="input-group mb-4" style="max-width: 520px;">
+                        <span class="input-group-text"><i class="ri-search-line text-muted"></i></span>
+                        <input type="text" class="form-control" id="groups-search-input" placeholder="Search Title, Description or Topics">
                     </div>
 
                     <div class="row g-4" id="groups-grid">
@@ -640,21 +752,45 @@
 
                 <!-- ════════════════════ VIEW: MEDIA GALLERY (Matching Flutter GalleryView) ════════════════════ -->
                 <section id="view-gallery" class="portal-view d-none">
-                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                        <div>
-                            <h2 class="fw-bold" style="font-size: 24px;">Media Gallery</h2>
-                            <p class="text-muted mb-0" style="font-size: 14px;">Visual memories from weekly chapter meetings, national conclaves, and award nights.</p>
-                        </div>
-                        <div>
-                            <label for="gallery-upload-input" class="btn btn-primary-custom btn-sm py-2 px-3" style="cursor: pointer;">
-                                <i class="ri-upload-cloud-line me-1"></i> Upload Photo
-                            </label>
-                            <input type="file" id="gallery-upload-input" accept="image/*" class="d-none">
-                        </div>
+                    <div class="mb-3">
+                        <h2 class="fw-bold" style="font-size: 24px;">Media Gallery</h2>
+                        <p class="text-muted mb-0" style="font-size: 14px;">Visual memories from weekly chapter meetings, national conclaves, and award nights.</p>
                     </div>
 
-                    <div class="row g-3" id="gallery-grid">
-                        <div class="col-12 text-center text-muted py-5">Loading media gallery...</div>
+                    <ul class="nav nav-pills nav-justified mb-4" id="galleryTabs" role="tablist" style="max-width: 480px;">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-my-media-btn" data-bs-toggle="pill" data-bs-target="#pane-my-media" type="button" role="tab">
+                                <i class="ri-camera-line me-1"></i> My Media
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-members-gallery-btn" data-bs-toggle="pill" data-bs-target="#pane-members-gallery" type="button" role="tab">
+                                <i class="ri-group-line me-1"></i> Members Gallery
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="pane-my-media" role="tabpanel">
+                            <label for="gallery-upload-input" class="d-block p-4 mb-4 text-center rounded-4 border border-2" style="border-style: dashed !important; border-color: #b7d3c6 !important; background: #f3f7f5; cursor: pointer;">
+                                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2" style="width: 46px; height: 46px; background: #1c4536; color: #fff;">
+                                    <i class="ri-upload-cloud-2-line fs-5"></i>
+                                </div>
+                                <div class="fw-bold text-dark">Tap to select photos or videos</div>
+                                <div class="small text-muted mt-1">JPG &bull; PNG &bull; WebP &bull; Up to 10MB</div>
+                            </label>
+                            <input type="file" id="gallery-upload-input" accept="image/*" class="d-none">
+                            <div class="fw-bold small text-uppercase text-muted mb-3">MY UPLOADS (<span id="count-my-uploads">0</span>)</div>
+                            <div class="row g-3" id="my-gallery-grid">
+                                <div class="col-12 text-center text-muted py-4">No media uploaded yet.</div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="pane-members-gallery" role="tabpanel">
+                            <div class="row g-3" id="gallery-grid">
+                                <div class="col-12 text-center text-muted py-5">Loading media gallery...</div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -746,16 +882,16 @@
                                             <input type="text" class="form-control" id="profile-name" required>
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-bold">Company / Business Name</label>
-                                            <input type="text" class="form-control" id="profile-company">
+                                            <label class="form-label small fw-bold">Company / Business Name <small class="text-muted fw-normal">(Admin Managed)</small></label>
+                                            <input type="text" class="form-control" id="profile-company" readonly disabled style="background:#F8FAFC;">
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-bold">Business Category</label>
-                                            <input type="text" class="form-control" id="profile-category">
+                                            <label class="form-label small fw-bold">Business Category <small class="text-muted fw-normal">(Admin Managed)</small></label>
+                                            <input type="text" class="form-control" id="profile-category" readonly disabled style="background:#F8FAFC;">
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-bold">Contact Number / WhatsApp</label>
-                                            <input type="text" class="form-control" id="profile-phone">
+                                            <label class="form-label small fw-bold">Contact Number / WhatsApp <small class="text-muted fw-normal">(Admin Managed)</small></label>
+                                            <input type="text" class="form-control" id="profile-phone" readonly disabled style="background:#F8FAFC;">
                                         </div>
                                         <div class="col-md-12">
                                             <label class="form-label small fw-bold">Email Address</label>
@@ -810,7 +946,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <ul class="nav nav-pills nav-justified mb-4" id="punchPills" role="tablist">
+                    <ul class="nav nav-pills nav-justified mb-4 flex-wrap gap-1" id="punchPills" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="pill-punch-referral" data-bs-toggle="pill" data-bs-target="#pane-punch-referral" type="button" role="tab">
                                 <i class="ri-share-forward-line me-1"></i> Referral
@@ -823,7 +959,12 @@
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="pill-punch-tyfcb" data-bs-toggle="pill" data-bs-target="#pane-punch-tyfcb" type="button" role="tab">
-                                <i class="ri-money-dollar-circle-line me-1"></i> TYFCB (Revenue)
+                                <i class="ri-money-dollar-circle-line me-1"></i> Acknowledgement (BAC)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pill-punch-testimonial" data-bs-toggle="pill" data-bs-target="#pane-punch-testimonial" type="button" role="tab">
+                                <i class="ri-star-smile-line me-1"></i> Testimonial
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
@@ -834,122 +975,207 @@
                     </ul>
 
                     <div class="tab-content" id="punchPillsContent">
-                        <!-- Referral Slip Form -->
+                        <!-- Referral Slip Form (Matching Mobile App REFERRAL Screen) -->
                         <div class="tab-pane fade show active" id="pane-punch-referral" role="tabpanel">
                             <form id="form-punch-referral">
                                 <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Select BLF Member <span class="text-danger">*</span></label>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Referral Person <span class="text-danger">*</span></label>
                                         <select class="form-select" id="punch-ref-partner" required>
-                                            <option value="">Loading members...</option>
+                                            <option value="">Select Person</option>
                                         </select>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold d-block">Referral Type</label>
-                                        <div class="btn-group w-100" role="group">
-                                            <input type="radio" class="btn-check" name="ref-type" id="ref-inside" value="Inside" checked>
-                                            <label class="btn btn-outline-primary" for="ref-inside">Inside</label>
-                                            <input type="radio" class="btn-check" name="ref-type" id="ref-outside" value="Outside">
-                                            <label class="btn btn-outline-primary" for="ref-outside">Outside</label>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold d-block">Referral Type <span class="text-danger">*</span></label>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <input type="radio" class="btn-check" name="ref-type" id="ref-inside" value="Inside" checked>
+                                                <label class="btn btn-outline-success w-100" for="ref-inside">Inside Referral</label>
+                                            </div>
+                                            <div class="col-6">
+                                                <input type="radio" class="btn-check" name="ref-type" id="ref-outside" value="Outside">
+                                                <label class="btn btn-outline-success w-100" for="ref-outside">Outside Referral</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold d-block">Referral Status <span class="text-danger">*</span></label>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <input type="radio" class="btn-check" name="ref-status" id="ref-st-accepted" value="Request Accepted" checked>
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="ref-st-accepted">Request Accepted</label>
+
+                                            <input type="radio" class="btn-check" name="ref-status" id="ref-st-details" value="Details Provided">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="ref-st-details">Details Provided</label>
+
+                                            <input type="radio" class="btn-check" name="ref-status" id="ref-st-contact" value="Contact Established">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="ref-st-contact">Contact Established</label>
+
+                                            <input type="radio" class="btn-check" name="ref-status" id="ref-st-wip" value="Work in Progress">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="ref-st-wip">Work in Progress</label>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Prospect / Client Name <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" id="punch-ref-name" required placeholder="e.g. Ramesh Patel">
+                                        <label class="form-label small fw-bold">Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="punch-ref-name" required placeholder="Enter Name">
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Prospect Phone Number <span class="text-danger">*</span></label>
-                                        <input type="tel" class="form-control" id="punch-ref-phone" required placeholder="e.g. 9876543210">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Prospect Email</label>
-                                        <input type="email" class="form-control" id="punch-ref-email" placeholder="client@example.com">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Urgency / Rating (1 to 5 Stars)</label>
-                                        <select class="form-select" id="punch-ref-urgency">
-                                            <option value="5">⭐⭐⭐⭐⭐ Hot (Immediate call needed)</option>
-                                            <option value="4">⭐⭐⭐⭐ Warm</option>
-                                            <option value="3" selected>⭐⭐⭐ Standard</option>
-                                            <option value="2">⭐⭐ Casual enquiry</option>
-                                            <option value="1">⭐ Cold</option>
-                                        </select>
+                                        <label class="form-label small fw-bold">Telephone <span class="text-danger">*</span></label>
+                                        <input type="tel" class="form-control" id="punch-ref-phone" required placeholder="Enter Telephone Number">
                                     </div>
                                     <div class="col-12">
-                                        <label class="form-label small fw-bold">Address / Location</label>
-                                        <input type="text" class="form-control" id="punch-ref-address" placeholder="City, Area">
+                                        <label class="form-label small fw-bold">Email <span class="text-muted fw-normal">(Optional)</span></label>
+                                        <input type="email" class="form-control" id="punch-ref-email" placeholder="Enter Email">
                                     </div>
                                     <div class="col-12">
-                                        <label class="form-label small fw-bold">Notes / Requirements</label>
-                                        <textarea class="form-control" id="punch-ref-remarks" rows="2" placeholder="Mention project scope, budget, or how to connect"></textarea>
+                                        <label class="form-label small fw-bold">Comments <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="punch-ref-remarks" rows="3" required placeholder="Enter Comments"></textarea>
                                     </div>
-                                    <div class="col-12 text-end mt-4">
+                                    <div class="col-12">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="form-label small fw-bold mb-0">How hot is this referral?</label>
+                                            <span class="badge bg-success-subtle text-success border" id="punch-ref-urgency-label">5 / 10 &bull; WARM</span>
+                                        </div>
+                                        <input type="range" class="form-range" id="punch-ref-urgency" min="1" max="10" step="1" value="5">
+                                    </div>
+                                    <div class="col-12 text-end mt-3">
                                         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Submit Referral Slip</button>
+                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Confirm</button>
                                     </div>
                                 </div>
                             </form>
                         </div>
 
-                        <!-- 1-to-1 Meeting Slip Form -->
+                        <!-- 1-to-1 Meeting Slip Form (Matching Mobile App ONE-TO-ONE MEETING Screen) -->
                         <div class="tab-pane fade" id="pane-punch-meeting" role="tabpanel">
                             <form id="form-punch-meeting">
                                 <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Meeting With (Member) <span class="text-danger">*</span></label>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Met With <span class="text-danger">*</span></label>
                                         <select class="form-select" id="punch-p2p-partner" required>
-                                            <option value="">Loading members...</option>
+                                            <option value="">Select Person</option>
                                         </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold d-block">Initiated By</label>
+                                        <div class="d-flex gap-2">
+                                            <input type="radio" class="btn-check" name="p2p-initiated-by" id="p2p-init-invited" value="Invited By">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="p2p-init-invited">Invited By</label>
+
+                                            <input type="radio" class="btn-check" name="p2p-initiated-by" id="p2p-init-myself" value="Myself" checked>
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="p2p-init-myself">Myself</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Meeting Location</label>
+                                        <input type="text" class="form-control" id="punch-p2p-location" placeholder="Enter location">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label small fw-bold">Meeting Date <span class="text-danger">*</span></label>
                                         <input type="date" class="form-control" id="punch-p2p-date" required>
                                     </div>
                                     <div class="col-12">
-                                        <label class="form-label small fw-bold">Meeting Location / Venue</label>
-                                        <input type="text" class="form-control" id="punch-p2p-location" placeholder="e.g. Starbucks, Member Office, or Google Meet">
+                                        <label class="form-label small fw-bold">Agenda <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="punch-p2p-agenda" rows="2" required placeholder="Enter meeting agenda"></textarea>
                                     </div>
                                     <div class="col-12">
-                                        <label class="form-label small fw-bold">Discussion Topics & Synergy Points</label>
-                                        <textarea class="form-control" id="punch-p2p-topics" rows="3" placeholder="Key business discussion points, synergies, and how you can help each other"></textarea>
+                                        <label class="form-label small fw-bold">Meeting Summary <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="punch-p2p-summary" rows="2" required placeholder="Enter meeting summary"></textarea>
                                     </div>
-                                    <div class="col-12 text-end mt-4">
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Meeting Image <span class="text-muted fw-normal">(Optional)</span></label>
+                                        <input type="file" class="form-control" id="punch-p2p-image" accept="image/*">
+                                    </div>
+                                    <div class="col-12 text-end mt-3">
                                         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Record 1-to-1 Meeting</button>
+                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Submit</button>
                                     </div>
                                 </div>
                             </form>
                         </div>
 
-                        <!-- TYFCB Slip Form -->
+                        <!-- TYFCB / Acknowledgement Slip Form (Matching Mobile App ACKNOWLEDGEMENT Screen) -->
                         <div class="tab-pane fade" id="pane-punch-tyfcb" role="tabpanel">
                             <form id="form-punch-tyfcb">
                                 <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Thank You To (Member) <span class="text-danger">*</span></label>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Thank You Given To <span class="text-danger">*</span></label>
                                         <select class="form-select" id="punch-tyfcb-partner" required>
-                                            <option value="">Loading members...</option>
+                                            <option value="">Select Person</option>
                                         </select>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Closed Revenue Amount (₹) <span class="text-danger">*</span></label>
-                                        <input type="number" step="0.01" class="form-control fw-bold text-success" id="punch-tyfcb-amount" required placeholder="e.g. 50000">
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Amount Closed <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text fw-bold text-success">₹</span>
+                                            <input type="number" step="0.01" class="form-control fw-bold text-success" id="punch-tyfcb-amount" required placeholder="Enter Amount">
+                                        </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Business Type</label>
-                                        <select class="form-select" id="punch-tyfcb-type">
-                                            <option value="New Business" selected>New Business</option>
-                                            <option value="Repeat Business">Repeat Business</option>
-                                            <option value="3rd Party Referral">3rd Party Referral</option>
-                                        </select>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold d-block">Business Category</label>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <input type="radio" class="btn-check" name="tyfcb-category" id="tyfcb-cat-new" value="New Business" checked>
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="tyfcb-cat-new">New Business</label>
+
+                                            <input type="radio" class="btn-check" name="tyfcb-category" id="tyfcb-cat-repeat" value="Repeat Business">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="tyfcb-cat-repeat">Repeat Business</label>
+
+                                            <input type="radio" class="btn-check" name="tyfcb-category" id="tyfcb-cat-referral" value="Referral">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="tyfcb-cat-referral">Referral</label>
+
+                                            <input type="radio" class="btn-check" name="tyfcb-category" id="tyfcb-cat-project" value="Project">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="tyfcb-cat-project">Project</label>
+
+                                            <input type="radio" class="btn-check" name="tyfcb-category" id="tyfcb-cat-service" value="Service">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="tyfcb-cat-service">Service</label>
+                                        </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold">Remarks / Gratitude Note</label>
-                                        <input type="text" class="form-control" id="punch-tyfcb-remarks" placeholder="Brief note on transaction">
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold d-block">Referral Type</label>
+                                        <div class="d-flex gap-2">
+                                            <input type="radio" class="btn-check" name="tyfcb-ref-type" id="tyfcb-ref-inside" value="Inside" checked>
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="tyfcb-ref-inside">Inside</label>
+
+                                            <input type="radio" class="btn-check" name="tyfcb-ref-type" id="tyfcb-ref-outside" value="Outside">
+                                            <label class="btn btn-sm btn-outline-success rounded-pill px-3" for="tyfcb-ref-outside">Outside</label>
+                                        </div>
                                     </div>
-                                    <div class="col-12 text-end mt-4">
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Description <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="punch-tyfcb-remarks" rows="3" required placeholder="Enter deal description"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <small class="text-muted">Note: TYFCB will be completed after receiver approval.</small>
+                                    </div>
+                                    <div class="col-12 text-end mt-2">
                                         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Submit TYFCB Note</button>
+                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Submit BAC</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Testimonials & Feedback Form (Matching Mobile App TESTIMONIALS & FEEDBACK Screen) -->
+                        <div class="tab-pane fade" id="pane-punch-testimonial" role="tabpanel">
+                            <div class="p-3 rounded-3 mb-3 text-white text-center" style="background: linear-gradient(135deg, #091f18 0%, #0f6f50 100%);">
+                                <i class="ri-star-fill text-warning fs-4"></i>
+                                <h6 class="fw-bold text-white mb-1 mt-1">Share Your Experience</h6>
+                                <p class="mb-0 small" style="opacity: 0.85;">Your feedback helps us grow and serve you better</p>
+                            </div>
+                            <form id="form-punch-testimonial">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Select Member <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="punch-test-partner" required>
+                                            <option value="">Select Person</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Your Testimonial <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="punch-test-message" rows="4" required placeholder="Share your experience with this member..."></textarea>
+                                    </div>
+                                    <div class="col-12 text-end mt-3">
+                                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary-custom px-4 ms-2">Submit Testimonial</button>
                                     </div>
                                 </div>
                             </form>
@@ -1111,6 +1337,30 @@
                             <i class="ri-file-copy-line me-1"></i> Copy Slip Text
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── VIEW PUNCH DATA MODAL ───────────────────────────────────────────── -->
+    <div class="modal fade" id="viewSlipModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <span class="badge bg-light text-dark mb-1" id="view-slip-badge">PUNCH DETAILS</span>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="view-slip-title">Record Details</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4" id="view-slip-body">
+                    <!-- Dynamic Punch Details -->
+                </div>
+                <div class="modal-footer border-top bg-light px-4 py-3 d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-success btn-sm d-none" id="view-slip-share-btn">
+                        <i class="ri-whatsapp-line me-1"></i> Share Slip
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm ms-auto" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>

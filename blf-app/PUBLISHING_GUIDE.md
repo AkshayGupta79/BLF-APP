@@ -4,8 +4,8 @@
 - **App Name**: BLF (Business Leaders Forum)
 - **Application ID (Android)**: `com.blf.app`
 - **Bundle Identifier (iOS)**: `com.blf.app`
-- **App Version**: `1.0.0`
-- **Build / Version Code**: `4` (`1.0.0+4`)
+- **App Version**: `1.0.4`
+- **Build / Version Code**: `11` (`1.0.4+11`)
 - **Framework**: Flutter 3.x (Dart 3.x)
 - **State Management**: GetX
 - **Backend API**: Live Production Server (`https://blf.co.in/app-admin-2026-oct/api/index.php`)
@@ -41,7 +41,7 @@ flutter build appbundle --release
 ### iOS Configuration
 - **Bundle ID**: `com.blf.app`
 - **Development Team**: `8FFQM65394`
-- **iOS Deployment Target**: iOS 13.0+
+- **iOS Deployment Target**: iOS 15.0+
 - **Privacy Permissions**: Already configured in `ios/Runner/Info.plist`:
   - `NSCameraUsageDescription`
   - `NSPhotoLibraryUsageDescription`

@@ -48,15 +48,11 @@ class NotificationsController extends GetxController {
           .where((item) {
             final uploadBy = (item["upload_by"] ?? "").toString().toLowerCase().trim();
             if (uploadBy == "admin" || uploadBy == "system") {
-              // Keep only if matching entry exists in admin_event_create
-              final title = (item["notification_title"] ?? "").toString().toLowerCase().trim();
-              final rawDate = (item["notification_push_date"] ?? item["date"] ?? "").toString();
-              final cleanDate = rawDate.split(' ').first.split('T').first.trim();
-              return activeAdminEvents.any((ae) {
-                final aeName = (ae["name"] ?? "").toString().toLowerCase().trim();
-                final aeDate = (ae["start_date_time"] ?? "").toString().trim();
-                return aeName == title && aeDate == cleanDate;
-              });
+              return HomeApi.isNotificationAssignedActiveAdminEvent(
+                item,
+                activeAdminEvents,
+                userId,
+              );
             }
             return true; // Always show user-created notifications
           })

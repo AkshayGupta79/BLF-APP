@@ -10,7 +10,7 @@ class SplashView extends GetView<SplashController> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(SplashController());
+    Get.put(SplashController());
 
     return Scaffold(
       backgroundColor: Colors.white,

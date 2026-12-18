@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../utils/app_snackbar.dart';
 import '../../../services/home_api.dart';
 import '../../../services/app_session.dart';
+import '../../../services/session_guard.dart';
 import '../../../services/notification_helper_service.dart';
 import 'package:intl/intl.dart';
 import 'dart:io';
@@ -158,6 +159,11 @@ class OneToOneMeetingController extends GetxController {
 
     try {
       isLoading.value = true;
+
+      final isActive = await SessionGuard.verifyActiveAccount(
+        silentOnNetworkError: false,
+      );
+      if (!isActive) return;
 
       final userSno = AppSession.userSno;
       if (userSno == null) throw Exception("Session expired. Please login again.");

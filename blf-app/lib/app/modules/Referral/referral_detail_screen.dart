@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:blf/utils/app_colors.dart';
 import 'package:blf/utils/slip_png_exporter.dart';
-import 'package:blf/app/services/notification_helper_service.dart';
+import 'package:blf/widgets/punch_locked_notice.dart';
 import 'referral_api.dart';
 
 class ReferralDetailScreen extends StatefulWidget {
@@ -36,10 +36,8 @@ class ReferralDetailScreen extends StatefulWidget {
 class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
   bool isLoading = true;
   bool _isMobileRevealed = false;
-  bool _isEditing = false;
   final GlobalKey _slipKey = GlobalKey();
 
-  final referralUserIdController = TextEditingController();
   final referralTypeController = TextEditingController();
   final referralStatusController = TextEditingController();
   final emailController = TextEditingController();
@@ -56,7 +54,6 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
   void initState() {
     super.initState();
 
-    referralUserIdController.text = widget.data["referral_user_id"]?.toString() ?? "";
     referralTypeController.text = widget.data["referral_type"] ?? "";
     referralStatusController.text = widget.data["referral_status"] ?? "";
     emailController.text = widget.data["email"] ?? "";
@@ -71,7 +68,6 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
 
   @override
   void dispose() {
-    referralUserIdController.dispose();
     referralTypeController.dispose();
     referralStatusController.dispose();
     emailController.dispose();
@@ -81,17 +77,6 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
     hotRatingController.dispose();
     dateController.dispose();
     super.dispose();
-  }
-
-  void _resetFormValues() {
-    referralTypeController.text = widget.data["referral_type"] ?? "";
-    referralStatusController.text = widget.data["referral_status"] ?? "";
-    emailController.text = widget.data["email"] ?? "";
-    mobileController.text = widget.data["mobile"] ?? "";
-    addressController.text = widget.data["address"] ?? "";
-    commentController.text = widget.data["comment"] ?? "";
-    hotRatingController.text = widget.data["referral_hot_rating"] ?? "";
-    dateController.text = widget.data["date"] ?? "";
   }
 
   Future<void> _loadMemberNames() async {
@@ -130,126 +115,6 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
     }
   }
 
-  Future<void> _updateReferral() async {
-    final int sno = widget.data["sno"];
-
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
-
-      await ReferralApi.updateReferral(
-        sno: sno,
-        referralUserId: int.parse(referralUserIdController.text),
-        referralType: referralTypeController.text,
-        referralStatus: referralStatusController.text,
-        email: emailController.text,
-        mobile: mobileController.text,
-        address: addressController.text,
-        comment: commentController.text,
-        referralHotRating: hotRatingController.text,
-        date: dateController.text,
-      );
-
-      Navigator.pop(context);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: Color(0xFF1B5E20),
-          content: Text("Referral updated successfully"),
-        ),
-      );
-
-      setState(() {
-        _isEditing = false;
-        widget.data["referral_type"] = referralTypeController.text;
-        widget.data["referral_status"] = referralStatusController.text;
-        widget.data["email"] = emailController.text;
-        widget.data["mobile"] = mobileController.text;
-        widget.data["address"] = addressController.text;
-        widget.data["comment"] = commentController.text;
-        widget.data["referral_hot_rating"] = hotRatingController.text;
-        widget.data["date"] = dateController.text;
-      });
-    } catch (e) {
-      Navigator.pop(context);
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
-    }
-  }
-
-  Future<void> _deleteReferral() async {
-    final int sno = widget.data["sno"];
-
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Confirm Delete"),
-        content: const Text("Are you sure you want to delete this referral?"),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text("Cancel"),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text("Delete", style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true) return;
-
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
-
-      await ReferralApi.deleteReferral(sno);
-
-      final recipientId = int.tryParse(widget.data["referral_user_id"]?.toString() ?? "");
-      if (recipientId != null) {
-        await NotificationHelperService.deletePunchNotification(
-          recipientUserId: recipientId,
-          punchType: "referral",
-          keyword: widget.data["name"]?.toString(),
-        );
-      }
-
-      Navigator.pop(context);
-      Navigator.pop(context, true);
-    } catch (e) {
-      Navigator.pop(context);
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
-    }
-  }
-
-  Future<void> _pickDate() async {
-    DateTime initial = DateTime.tryParse(dateController.text) ?? DateTime.now();
-
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-
-    if (picked != null) {
-      dateController.text = picked.toIso8601String().split("T").first;
-      setState(() {});
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final currentSno = AppSession.userSno ?? "";
@@ -258,7 +123,7 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
         (currentSno.isNotEmpty && widget.data["referral_user_id"]?.toString() == currentSno);
 
     final bool isDealWon = referralStatusController.text.trim().toLowerCase() == "got the business";
-    final bool readOnlyFields = isReceived || !_isEditing;
+    const bool readOnlyFields = true;
     final String targetMemberName = isReceived
         ? (givenByName.isNotEmpty ? givenByName : "Member")
         : (givenToName.isNotEmpty ? givenToName : "Member");
@@ -291,34 +156,6 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (_isEditing) ...[
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 16),
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue.shade50,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.blue.shade200),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.edit_note_rounded, color: Colors.blue.shade700, size: 20),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        "Editing Referral: Modify fields below and tap 'Save Changes'",
-                                        style: GoogleFonts.kumbhSans(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.blue.shade900,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-
                             _buildDisplayValueField(
                               memberFieldLabel,
                               targetMemberName,
@@ -353,20 +190,12 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
                               readOnly: readOnlyFields,
                             ),
 
-                            if (_isEditing)
-                              _buildInputField(
-                                "Mobile",
-                                mobileController,
-                                Icons.phone_outlined,
-                                readOnly: false,
-                              )
-                            else
-                              _buildMobileField(
-                                "Mobile",
-                                mobileController.text,
-                                Icons.phone_outlined,
-                                isReceived: isReceived,
-                              ),
+                            _buildMobileField(
+                              "Mobile",
+                              mobileController.text,
+                              Icons.phone_outlined,
+                              isReceived: isReceived,
+                            ),
 
                             _buildInputField(
                               "Hot Rating",
@@ -516,183 +345,83 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
                       ],
 
                       if (!isReceived) ...[
-                        if (!_isEditing) ...[
-                          Row(
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: ElevatedButton.icon(
-                                  onPressed: () async {
-                                    final String rType = referralTypeController.text.trim();
-                                    final String rStatus = referralStatusController.text.trim();
-                                    final String rDate = dateController.text.trim();
-                                    final String contactName = addressController.text.trim();
-                                    final String commentVal = commentController.text.trim();
-                                    final String maskedMobile = _maskMobile(mobileController.text);
+                        PunchLockedNotice(
+                          punchTable: "referral",
+                          punchId: widget.data["sno"]?.toString(),
+                          categoryLabel: "Referral Slip",
+                          punchSummary: [
+                            "Given To: $targetMemberName",
+                            [
+                              referralTypeController.text.trim(),
+                              referralStatusController.text.trim(),
+                            ].where((e) => e.isNotEmpty).join(" / "),
+                            dateController.text.trim(),
+                          ].where((e) => e.isNotEmpty).join(" • "),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              final String rType = referralTypeController.text.trim();
+                              final String rStatus = referralStatusController.text.trim();
+                              final String rDate = dateController.text.trim();
+                              final String contactName = addressController.text.trim();
+                              final String commentVal = commentController.text.trim();
+                              final String maskedMobile = _maskMobile(mobileController.text);
 
-                                    final String slipText = 
-                                        "==================================\n"
-                                        "📢 *BLF REFERRAL SLIP* 🌟\n"
-                                        "==================================\n\n"
-                                        "👤 *Given By:* $givenByName\n"
-                                        "👤 *Given To:* $givenToName\n"
-                                        "📈 *Referral Type:* $rType\n"
-                                        "📊 *Referral Status:* $rStatus\n"
-                                        "📅 *Referral Date:* $rDate\n"
-                                        "👤 *Name:* $contactName\n"
-                                        "📞 *Mobile:* $maskedMobile\n"
-                                        "💬 *Comment:* $commentVal\n\n"
-                                        "🏢 _Shared via Business Leaders Forum (BLF) Application_";
+                              final String slipText = 
+                                  "==================================\n"
+                                  "📢 *BLF REFERRAL SLIP* 🌟\n"
+                                  "==================================\n\n"
+                                  "👤 *Given By:* $givenByName\n"
+                                  "👤 *Given To:* $givenToName\n"
+                                  "📈 *Referral Type:* $rType\n"
+                                  "📊 *Referral Status:* $rStatus\n"
+                                  "📅 *Referral Date:* $rDate\n"
+                                  "👤 *Name:* $contactName\n"
+                                  "📞 *Mobile:* $maskedMobile\n"
+                                  "💬 *Comment:* $commentVal\n\n"
+                                  "🏢 _Shared via Business Leaders Forum (BLF) Application_";
 
-                                    final bool wasRevealed = _isMobileRevealed;
-                                    if (wasRevealed) {
-                                      setState(() => _isMobileRevealed = false);
-                                      await Future.delayed(const Duration(milliseconds: 60));
-                                    }
+                              final bool wasRevealed = _isMobileRevealed;
+                              if (wasRevealed) {
+                                setState(() => _isMobileRevealed = false);
+                                await Future.delayed(const Duration(milliseconds: 60));
+                              }
 
-                                    try {
-                                      await SlipPngExporter.captureSaveAndSharePng(
-                                          key: _slipKey,
-                                          context: context,
-                                          fileNamePrefix: "BLF_Referral_Slip",
-                                          slipText: slipText,
-                                      );
-                                    } finally {
-                                      if (wasRevealed && mounted) {
-                                        setState(() => _isMobileRevealed = true);
-                                      }
-                                    }
-                                  },
-                                  icon: const Icon(Icons.share_rounded, color: Colors.white, size: 16),
-                                  label: Text(
-                                    "Share & Save (PNG)",
-                                    style: GoogleFonts.kumbhSans(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                ),
+                              try {
+                                await SlipPngExporter.captureSaveAndSharePng(
+                                    key: _slipKey,
+                                    context: context,
+                                    fileNamePrefix: "BLF_Referral_Slip",
+                                    slipText: slipText,
+                                );
+                              } finally {
+                                if (wasRevealed && mounted) {
+                                  setState(() => _isMobileRevealed = true);
+                                }
+                              }
+                            },
+                            icon: const Icon(Icons.share_rounded, color: Colors.white, size: 16),
+                            label: Text(
+                              "Share & Save (PNG)",
+                              style: GoogleFonts.kumbhSans(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                flex: 1,
-                                child: ElevatedButton.icon(
-                                  onPressed: () {
-                                    setState(() {
-                                      _isEditing = true;
-                                    });
-                                  },
-                                  icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 16),
-                                  label: Text(
-                                    "Edit",
-                                    style: GoogleFonts.kumbhSans(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.blue.shade700,
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                flex: 1,
-                                child: ElevatedButton.icon(
-                                  onPressed: _deleteReferral,
-                                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 16),
-                                  label: Text(
-                                    "Delete",
-                                    style: GoogleFonts.kumbhSans(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.red.shade600,
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                ),
-                              ),
-                            ],
+                              elevation: 0,
+                            ),
                           ),
-                        ] else ...[
-                          Row(
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: ElevatedButton.icon(
-                                  onPressed: _updateReferral,
-                                  icon: const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 18),
-                                  label: Text(
-                                    "Save Changes",
-                                    style: GoogleFonts.kumbhSans(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF2E7D32), // Success Green
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                flex: 1,
-                                child: OutlinedButton.icon(
-                                  onPressed: () {
-                                    _resetFormValues();
-                                    setState(() {
-                                      _isEditing = false;
-                                    });
-                                  },
-                                  icon: const Icon(Icons.close_rounded, color: Colors.red, size: 16),
-                                  label: Text(
-                                    "Cancel",
-                                    style: GoogleFonts.kumbhSans(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.red,
-                                    ),
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: Colors.red, width: 1.2),
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                        ),
                       ],
                     ],
                   ),
@@ -921,7 +650,7 @@ class _ReferralDetailScreenState extends State<ReferralDetailScreen> {
           TextField(
             controller: dateController,
             readOnly: true,
-            onTap: readOnly ? null : _pickDate,
+            onTap: null,
             style: GoogleFonts.kumbhSans(
               fontSize: 15,
               fontWeight: FontWeight.w500,

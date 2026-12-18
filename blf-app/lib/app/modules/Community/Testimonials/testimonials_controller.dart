@@ -329,12 +329,7 @@ class TestimonialsController extends GetxController {
           "description": itemMap["description"] ?? "",
           "business_category": itemMap["business_category"] ?? "",
           "referral_type": itemMap["referral_type"] ?? "",
-          "image": (() {
-            final resolved = ApiConfig.resolveImageUrl(userData?["profile_image"]);
-            return resolved.isNotEmpty
-                ? resolved
-                : "https://cdn-icons-png.flaticon.com/512/219/219983.png";
-          })(),
+          "image": ApiConfig.resolveImageUrl(userData?["profile_image"]),
         };
       }));
 

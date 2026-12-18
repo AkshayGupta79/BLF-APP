@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:blf/app/services/app_cache_manager.dart';
 import 'package:blf/app/services/home_api.dart';
-import 'package:blf/app/services/local_notification_service.dart';
 import 'package:blf/app/modules/Referral/referral_api.dart';
 import 'package:blf/app/modules/P2P/p2p_api.dart';
 import 'package:blf/app/modules/Community/Testimonials/testimonials_api.dart';
@@ -16,8 +15,17 @@ class NotificationController extends GetxController {
 
   var selectedTabIndex = 0.obs; // 0 for Admin Events, 1 for Personal Events
   var personalSubTabIndex = 0.obs; // 0 for Received Punch Data, 1 for Self Created Events
+  var adminStatusFilter = "All".obs; // All, Present, Absent, Substitute, Medical Emergency
   var notificationCount = 0.obs;
   var visibleCount = 10.obs;
+
+  static const List<String> adminFilterOptions = [
+    "All",
+    "Present",
+    "Absent",
+    "Substitute",
+    "Medical Emergency",
+  ];
 
   var receivedPunchNotifications = <Map<String, dynamic>>[].obs;
   var selfCreatedNotifications = <Map<String, dynamic>>[].obs;
@@ -30,6 +38,56 @@ class NotificationController extends GetxController {
   void changePersonalSubTab(int index) {
     personalSubTabIndex.value = index;
     resetVisibleCount();
+  }
+
+  void setAdminFilter(String filter) {
+    adminStatusFilter.value = filter;
+    resetVisibleCount();
+  }
+
+  static String resolveAdminStatusCategory(Map<String, dynamic> item) {
+    final rawActual = (item["actual_status"] ?? "").toString().trim();
+    final lowerActual = rawActual.toLowerCase();
+    final bool hasActual =
+        rawActual.isNotEmpty && rawActual != "0" && lowerActual != "pending";
+    final rawAttend = hasActual
+        ? rawActual
+        : (item["attend_status"] ?? "").toString().trim();
+    final lower = rawAttend.toLowerCase();
+
+    if (lower == "present" || lower == "attended") {
+      return "Present";
+    }
+    if (lower == "absent" ||
+        lower == "no-show" ||
+        lower == "no show" ||
+        lower == "uninformed absent") {
+      return "Absent";
+    }
+    if (lower == "substitute" || lower == "substitute attended") {
+      return "Substitute";
+    }
+    if (lower == "medical emergency" || lower == "excused absent") {
+      return "Medical Emergency";
+    }
+    return "";
+  }
+
+  List<Map<String, dynamic>> get filteredAdminNotifications {
+    final filter = adminStatusFilter.value;
+    if (filter == "All" || filter.isEmpty) {
+      return adminNotifications;
+    }
+    return adminNotifications
+        .where((item) => resolveAdminStatusCategory(item) == filter)
+        .toList();
+  }
+
+  int countAdminByFilter(String filter) {
+    if (filter == "All") return adminNotifications.length;
+    return adminNotifications
+        .where((item) => resolveAdminStatusCategory(item) == filter)
+        .length;
   }
 
   void loadMore() {
@@ -172,16 +230,66 @@ class NotificationController extends GetxController {
 
         // 1. Admin Event Check: filter out deleted admin events
         if (uploadBy == "admin" || uploadBy == "system") {
+          final itemEventId = (item["event_id"] ?? "").toString().trim();
           final title = (item["notification_title"] ?? "").toString().toLowerCase().trim();
           final rawDate = (item["notification_push_date"] ?? item["date"] ?? "").toString();
           final cleanDate = rawDate.split(' ').first.split('T').first.trim();
-          final isActiveAdmin = activeAdminEvents.any((ae) {
+
+          Map<String, dynamic>? matchedEvent;
+          for (final ae in activeAdminEvents) {
+            final aeUsersRaw = (ae["user_id"] ?? "").toString().trim();
+            if (aeUsersRaw.isEmpty) continue;
+            if (aeUsersRaw != "all" && aeUsersRaw != "0") {
+              final ids = aeUsersRaw
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+              if (!ids.contains(userId)) continue;
+            }
+            final aeSno = (ae["sno"] ?? "").toString().trim();
+            if (itemEventId.isNotEmpty && itemEventId != "0" && aeSno == itemEventId) {
+              matchedEvent = ae;
+              break;
+            }
             final aeName = (ae["name"] ?? "").toString().toLowerCase().trim();
-            final aeDate = (ae["start_date_time"] ?? "").toString().trim();
-            return aeName == title && aeDate == cleanDate;
-          });
-          if (isActiveAdmin) {
-            filteredData.add(item);
+            final aeStart = (ae["start_date_time"] ?? "").toString().split(' ').first.split('T').first.trim();
+            final aeEnd = (ae["end_date_time"] ?? "").toString().split(' ').first.split('T').first.trim();
+            if (aeName == title && (aeStart == cleanDate || aeEnd == cleanDate || cleanDate.isEmpty)) {
+              matchedEvent = ae;
+              break;
+            }
+          }
+
+          if (matchedEvent != null || activeAdminEvents.isEmpty) {
+            final enriched = Map<String, dynamic>.from(item);
+            if (matchedEvent != null) {
+              if ((enriched["location"] ?? "").toString().trim().isEmpty &&
+                  (matchedEvent["location"] ?? "").toString().trim().isNotEmpty) {
+                enriched["location"] = matchedEvent["location"];
+              }
+              if ((enriched["meeting_time"] ?? "").toString().trim().isEmpty) {
+                final rawStart = (matchedEvent["start_date_time"] ?? "").toString().trim();
+                final amPmMatch = RegExp(
+                  r'[T ](\d{1,2}:\d{2}\s*(?:AM|PM))',
+                  caseSensitive: false,
+                ).firstMatch(rawStart);
+                if (amPmMatch != null) {
+                  enriched["meeting_time"] = amPmMatch.group(1)!.trim().toUpperCase();
+                } else {
+                  final timeMatch = RegExp(r'[T ](\d{2}:\d{2})').firstMatch(rawStart);
+                  if (timeMatch != null) {
+                    final parts = timeMatch.group(1)!.split(':');
+                    final h = int.tryParse(parts[0]) ?? 0;
+                    final m = parts[1];
+                    final period = h >= 12 ? "PM" : "AM";
+                    final h12 = h == 0 ? 12 : (h > 12 ? h - 12 : h);
+                    enriched["meeting_time"] = "${h12.toString().padLeft(2, '0')}:$m $period";
+                  }
+                }
+              }
+            }
+            filteredData.add(enriched);
           }
           continue;
         }
@@ -283,10 +391,6 @@ class NotificationController extends GetxController {
       notificationCount.value = unseen;
 
       _saveToCache();
-
-      if (!silent) {
-        await LocalNotificationService.showUnseenNotificationsList(data);
-      }
     } catch (e) {
       if (!silent) {
         adminNotifications.clear();

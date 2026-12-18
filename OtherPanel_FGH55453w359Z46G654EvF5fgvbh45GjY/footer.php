@@ -101,6 +101,32 @@
         })();
     </script>
    
+    <!-- Global Mail Sending Progress Overlay -->
+    <div id="blfGlobalMailOverlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.45); z-index:99999; align-items:center; justify-content:center;">
+        <div class="bg-white rounded-4 shadow-lg p-4 text-center" style="max-width:360px; width:90%;">
+            <div class="spinner-border text-success mb-3" style="width:2.5rem; height:2.5rem;" role="status"></div>
+            <h6 class="fw-bold text-dark mb-1">Sending Email Notification(s)...</h6>
+            <p class="text-muted fs-12 mb-0">Please wait while the server dispatches the mail. All sends are recorded in <strong>Mail Logs</strong>.</p>
+        </div>
+    </div>
+    <script>
+    (function() {
+        document.addEventListener('submit', function(e) {
+            var form = e.target;
+            if (!form || form.tagName !== 'FORM') return;
+            var modal = form.closest('#addEventModal, #editEventModal');
+            if (modal) return; // event.php has its own live per-recipient progress modal
+            var isMailForm = form.querySelector('input[name="send_credentials_mail"]:checked, input[name="send_group_credentials_mail"], input[name="send_single_wish"], input[name="send_bulk_wishes"], input[name="add_notification"], input[name="update_support_status"], input[name="update_sub_entry"], input[name="send_reminder"], input[name="renew_subscription"]');
+            var submitter = e.submitter || null;
+            var sName = submitter ? (submitter.name || '') : '';
+            var sText = submitter ? (submitter.textContent || '').toLowerCase() : '';
+            if (isMailForm || /mail|wish|credential|reminder|resolve|notification/i.test(sName + ' ' + sText)) {
+                var ov = document.getElementById('blfGlobalMailOverlay');
+                if (ov) ov.style.display = 'flex';
+            }
+        });
+    })();
+    </script>
 </body>
 
 

@@ -1,4 +1,5 @@
 import 'package:blf/app/services/home_api.dart';
+import 'package:blf/app/services/session_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -103,6 +104,11 @@ class FeedbackController extends GetxController {
     isSubmitting.value = true;
 
     try {
+      final isActive = await SessionGuard.verifyActiveAccount(
+        silentOnNetworkError: false,
+      );
+      if (!isActive) return;
+
       bool success = await FeedbackApi.submitFeedback(
         userId: currentUserId,
         memberId: selectedMemberId.value,

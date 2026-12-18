@@ -6,9 +6,6 @@ class GroupPostApi {
   static const String apiUrl =
       "${ApiConfig.baseUrl}api/index.php";
 
-  static const String imageBaseUrl =
-      "${ApiConfig.baseUrl}img/";
-
   // -------------------------------------------------------
   // FETCH GROUP POSTS
   // -------------------------------------------------------
@@ -35,9 +32,6 @@ class GroupPostApi {
 
     for (var p in posts) {
       final user = await fetchUserProfile(p["user_id"]);
-
-      String img = user["profile_image"] ?? "";
-      img = img.replaceAll("../img/", "");
 
       int commentCount = 0;
 
@@ -67,7 +61,7 @@ class GroupPostApi {
         "content": p["detail"] ?? "",
         "date": p["show_date"] ?? "",
         "postedBy": user["name"] ?? "User",
-        "image": img.isEmpty ? "" : imageBaseUrl + img,
+        "image": ApiConfig.resolveImageUrl(user["profile_image"]),
         "comments": commentCount,
       });
     }
@@ -209,15 +203,12 @@ class GroupPostApi {
       }
 
 
-      String img = user["profile_image"] ?? "";
-      img = img.replaceAll("../img/", "");
-
       comments.add({
         "sno": c["sno"],
         "name": user["name"] ?? "User",
         "comment": c["comment"] ?? "",
         "date": c["show_date"] ?? "",
-        "image": img.isEmpty ? "" : imageBaseUrl + img,
+        "image": ApiConfig.resolveImageUrl(user["profile_image"]),
       });
     }
 

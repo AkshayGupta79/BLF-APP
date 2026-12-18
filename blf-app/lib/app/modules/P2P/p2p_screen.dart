@@ -9,7 +9,8 @@ import 'p2p_controller.dart';
 import 'package:blf/utils/api_config.dart';
 
 class P2PScreen extends StatefulWidget {
-  const P2PScreen({super.key});
+  final int initialTabIndex;
+  const P2PScreen({super.key, this.initialTabIndex = 0});
 
   @override
   State<P2PScreen> createState() => _P2PScreenState();
@@ -21,6 +22,7 @@ class _P2PScreenState extends State<P2PScreen> {
   @override
   void initState() {
     super.initState();
+    controller.changeTab(widget.initialTabIndex);
     controller.loadMeetings(); // refresh data when screen opens
   }
 

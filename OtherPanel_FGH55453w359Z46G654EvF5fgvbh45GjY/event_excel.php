@@ -11,6 +11,7 @@ if(empty($_SESSION['admin_token']) && empty($_SESSION['ADMINits_ecom_b'])) {
 
 
 include('config.php');
+require_once __DIR__ . '/../event_helper.php';
 include('PhpXlsxGenerator.php');
 
 $event_id = intval($_GET['id'] ?? 0);
@@ -32,20 +33,7 @@ if (!empty($event['user_id'])) {
 }
 
 // Fetch attendance status & remarks from notification table for this event
-$attendance_map = [];
-if (!empty($event['name']) && !empty($uids)) {
-    $name_esc = mysqli_real_escape_string($con, $event['name']);
-    $uids_str = implode(',', $uids);
-    $n_res = $con->query("SELECT user_id, attend_status, attend_remark FROM notification WHERE user_id IN ($uids_str) AND LOWER(notification_title) = LOWER('$name_esc')");
-    if ($n_res) {
-        while ($n = $n_res->fetch_assoc()) {
-            $attendance_map[$n['user_id']] = [
-                'status' => !empty($n['attend_status']) ? trim($n['attend_status']) : 'Pending',
-                'remark' => !empty($n['attend_remark']) ? trim($n['attend_remark']) : ''
-            ];
-        }
-    }
-}
+$attendance_map = blfFetchEventAttendanceMap($con, $event, $uids);
 
 // Fetch attendees details
 $attendees = [];
@@ -98,9 +86,10 @@ $excelData = [];
 //$excelData[] = ['About Event / Agenda:', $event['about_event'] ?: 'N/A'];
 $excelData[] = ['', 'BUSINESS LEADERS FORUM (BLF) - EVENT ATTENDANCE ROSTER'];
 $excelData[] = ['', 'Event Title:', $event['name'] ?: 'N/A'];
+$excelData[] = ['', 'Event Tag:', !empty($event['event_tag']) ? $event['event_tag'] : 'Monthly Meeting'];
 $excelData[] = ['', 'Location / Venue:', $event['location'] ?: 'N/A'];
 $excelData[] = ['', 'Event Date:', $event['start_date_time'] ?: $event['end_date_time'] ?: 'N/A'];
-$excelData[] = ['', 'Total Assigned Members:', count($attendees), 'Present:', $cnt_present, 'Absent:', $cnt_absent, 'Substitute:', $cnt_substitute, 'Pending:', $cnt_pending];
+$excelData[] = ['', 'Total Assigned Members:', count($attendees), 'Attended (P+Sub):', ($cnt_present + $cnt_substitute), 'Present:', $cnt_present, 'Absent:', $cnt_absent, 'Substitute:', $cnt_substitute, 'Pending:', $cnt_pending];
 $excelData[] = ['', 'About Event / Agenda:', $event['about_event'] ?: 'N/A'];
 
 $excelData[] = []; // Empty row separator

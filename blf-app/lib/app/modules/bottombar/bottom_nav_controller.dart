@@ -1,3 +1,4 @@
+import 'package:blf/app/services/session_guard.dart';
 import 'package:get/get.dart';
 
 class BottomNavController extends GetxController {
@@ -6,5 +7,6 @@ class BottomNavController extends GetxController {
 
   void changeIndex(int index) {
     selectedIndex.value = index;
+    SessionGuard.verifyActiveAccount();
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
+import 'package:blf/utils/api_config.dart';
 import '../Community/Connections/connection_profile_view.dart';
 import '../search/search_model.dart';
 import '../../../utils/app_colors.dart';
@@ -250,19 +251,23 @@ class _FullScreenMediaState extends State<FullScreenMedia> {
                         children: [
                           // Styled Soft Mint First Letter Avatar Fallback
                           ClipOval(
-                            child: userImg.startsWith("http") || userImg.startsWith("../")
-                                ? CachedNetworkImage(
-                                    imageUrl: userImg.startsWith("http")
-                                        ? userImg
-                                        : "${SearchUser.imageBase}${userImg.replaceAll("../img/", "")}",
-                                    height: 46,
-                                    width: 46,
-                                    memCacheWidth: 140,
-                                    memCacheHeight: 140,
-                                    fit: BoxFit.cover,
-                                    errorWidget: (c, u, e) => _buildFallbackAvatar(firstLetter),
-                                  )
-                                : _buildFallbackAvatar(firstLetter),
+                            child: Builder(
+                              builder: (_) {
+                                final resolvedImg = ApiConfig.resolveImageUrl(userImg);
+                                if (resolvedImg.isEmpty) {
+                                  return _buildFallbackAvatar(firstLetter);
+                                }
+                                return CachedNetworkImage(
+                                  imageUrl: resolvedImg,
+                                  height: 46,
+                                  width: 46,
+                                  memCacheWidth: 140,
+                                  memCacheHeight: 140,
+                                  fit: BoxFit.cover,
+                                  errorWidget: (c, u, e) => _buildFallbackAvatar(firstLetter),
+                                );
+                              },
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

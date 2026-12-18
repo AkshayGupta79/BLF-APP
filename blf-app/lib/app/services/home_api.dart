@@ -13,24 +13,29 @@ class HomeApi {
   static Future<Map<String, dynamic>> fetchUser() async {
     final token = AppSession.token;
 
-    if (token == null) {
+    if (token == null || token.isEmpty) {
       throw Exception("Token not found");
     }
 
-    final response = await http.post(
-      Uri.parse(_url),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({
-        "action": "fetch",
-        "table": "user",
-        "where": {"api_token": token},
-      }),
-    );
+    final response = await http
+        .post(
+          Uri.parse(_url),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "action": "fetch",
+            "table": "user",
+            "where": {"api_token": token},
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
 
     final data = jsonDecode(response.body);
 
-    if (response.statusCode == 200 && data["status"] == true) {
-      return data["data"][0];
+    if (response.statusCode == 200 &&
+        data["status"] == true &&
+        data["data"] is List &&
+        (data["data"] as List).isNotEmpty) {
+      return Map<String, dynamic>.from(data["data"][0]);
     } else {
       throw Exception("User not found");
     }
@@ -314,6 +319,59 @@ class HomeApi {
       }
     } catch (_) {}
     return [];
+  }
+
+  /// Checks whether an admin notification belongs to an active admin_event_create
+  /// record that is currently assigned to [userId].
+  static bool isNotificationAssignedActiveAdminEvent(
+    Map<String, dynamic> item,
+    List<Map<String, dynamic>> activeAdminEvents,
+    String userId,
+  ) {
+    final itemEventId = (item["event_id"] ?? "").toString().trim();
+    final title =
+        (item["notification_title"] ?? "").toString().toLowerCase().trim();
+    final rawDate =
+        (item["notification_push_date"] ?? item["date"] ?? "").toString();
+    final cleanDate = rawDate.split(' ').first.split('T').first.trim();
+
+    return activeAdminEvents.any((ae) {
+      final aeUsersRaw = (ae["user_id"] ?? "").toString().trim();
+      if (aeUsersRaw.isEmpty) return false;
+      if (aeUsersRaw != "all" && aeUsersRaw != "0") {
+        final ids = aeUsersRaw
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        if (!ids.contains(userId.trim())) return false;
+      }
+
+      final aeSno = (ae["sno"] ?? "").toString().trim();
+      if (itemEventId.isNotEmpty &&
+          itemEventId != "0" &&
+          aeSno == itemEventId) {
+        return true;
+      }
+
+      final aeName = (ae["name"] ?? "").toString().toLowerCase().trim();
+      final aeStart = (ae["start_date_time"] ?? "")
+          .toString()
+          .split(' ')
+          .first
+          .split('T')
+          .first
+          .trim();
+      final aeEnd = (ae["end_date_time"] ?? "")
+          .toString()
+          .split(' ')
+          .first
+          .split('T')
+          .first
+          .trim();
+      return aeName == title &&
+          (aeStart == cleanDate || aeEnd == cleanDate || cleanDate.isEmpty);
+    });
   }
 
   static Future<Map<String, dynamic>> insertMeeting({

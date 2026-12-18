@@ -107,17 +107,13 @@ class AppLoader {
     required String message,
     required Widget page,
     dynamic arguments,
-    Duration delayDuration = const Duration(milliseconds: 600),
+    Duration delayDuration = Duration.zero,
   }) async {
     if (arguments != null) {
       try {
         Get.routing.args = arguments;
       } catch (_) {}
     }
-
-    showWithMessage(message);
-    await Future.delayed(delayDuration);
-    hide();
 
     final BuildContext? activeContext =
         context.mounted ? context : (Get.overlayContext ?? Get.context);

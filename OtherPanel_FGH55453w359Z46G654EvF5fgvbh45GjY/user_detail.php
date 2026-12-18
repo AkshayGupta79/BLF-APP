@@ -1,6 +1,8 @@
 <?php 
 ob_start();
 include('config.php');
+require_once __DIR__ . '/../event_helper.php';
+require_once __DIR__ . '/../support_helper.php';
 
 $user_id = $_GET['id'] ?? 0;
 $user_id = (int)$user_id;
@@ -214,27 +216,23 @@ if(isset($_GET['del_table'], $_GET['del_id'])) {
 
 // Handle Update Entry from Sub-table Modal
 if(isset($_POST['update_sub_entry'])) {
-    $sub_table = mysqli_real_escape_string($con, $_POST['sub_table']);
-    $sub_id = (int)$_POST['sub_id'];
-    
-    if(in_array($sub_table, ['referral', 'thankyou_given', 'meeting_one_to_one', 'feedback_testimonial'])) {
-        $update_fields = [];
-        foreach($_POST as $key => $val) {
-            if(in_array($key, ['update_sub_entry', 'sub_table', 'sub_id'])) continue;
-            $safe_key = mysqli_real_escape_string($con, $key);
-            $safe_val = mysqli_real_escape_string($con, $val);
-            $update_fields[] = "`$safe_key`='$safe_val'";
-        }
-        if(!empty($update_fields)) {
-            $con->query("UPDATE `$sub_table` SET ".implode(', ', $update_fields)." WHERE sno=$sub_id");
-        }
-    }
+    $sub_table = trim((string)($_POST['sub_table'] ?? ''));
+    $sub_id = (int)($_POST['sub_id'] ?? 0);
+    $support_id = (int)($_POST['support_id'] ?? 0);
+    $admin_note = (string)($_POST['admin_note'] ?? '');
+    $auto_resolve = !isset($_POST['mark_resolved']) || $_POST['mark_resolved'] === '1';
+
+    $updated = blfUpdatePunchSubEntry($con, $sub_table, $sub_id, $_POST, $support_id, $admin_note, $auto_resolve);
+
     $query_string = "id=$user_id&name=".urlencode($user_name);
+    if ($updated) $query_string .= "&punch_updated=1";
     if(!empty($from_date)) $query_string .= "&from_date=".urlencode($from_date);
     if(!empty($to_date)) $query_string .= "&to_date=".urlencode($to_date);
     header("Location: user_detail.php?$query_string");
     exit;
 }
+
+$punchRequests = blfFetchUserPunchRequestsMap($con, $user_id);
 
 function is_image_column($column_name){
     $image_keywords = ['image','photo','screenshot','file','profile_image'];
@@ -425,32 +423,7 @@ function is_image_column($column_name){
     </div>
 
 
-    <!-- Edit Sub-Entry Pop-Up Modal -->
-    <div class="modal fade" id="editSubEntryModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
-                <div class="modal-header px-4 py-3" style="background: linear-gradient(135deg, #004D36 0%, #0B4F37 100%); color: white;">
-                    <h5 class="modal-title text-white serif-font fw-bold"><i class="ri-edit-line me-2"></i>Edit Entry Record</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form method="post">
-                    <div class="modal-body p-4">
-                        <input type="hidden" name="sub_table" id="modal_sub_table">
-                        <input type="hidden" name="sub_id" id="modal_sub_id">
-                        
-                        <div class="row" id="modal_fields_container">
-                            <!-- Dynamically generated fields -->
-                        </div>
-                        <input type="hidden" name="update_sub_entry" value="1">
-                    </div>
-                    <div class="modal-footer bg-light px-4 py-3 border-top">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success px-4" style="background-color:#0B4F37; border-color:#0B4F37;">Update Entry</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+<?php blfRenderSubEntryEditModal(); ?>
 
     <!-- Main Content Body -->
     <div class="container py-4" id="pdfContent">
@@ -491,12 +464,25 @@ function is_image_column($column_name){
             </div>
         </div>
 
+        <!-- Admin Events & Meeting Participation Summary Card -->
+        <?php blfRenderMemberEventTrackingCard($con, $user_id, $from_date, $to_date); ?>
+
+        <?php if (!empty($_GET['punch_updated'])): ?>
+            <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3 btn-action-hide-pdf" role="alert">
+                <strong>Updated!</strong> Punch record updated and any linked open modification request has been marked Resolved.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
+
+        <?php blfRenderUserPendingPunchRequestsCard($punchRequests); ?>
+
         <!-- Categorized Data Section Cards -->
         <?php foreach($categorized_tables as $cat_key => $cat_data): 
             $title = $cat_data['title'];
             $db_table = $cat_data['table_name'];
             $rows = $cat_data['rows'];
             $hidden = $cat_data['hidden'];
+            $tableReqs = $punchRequests['by_row'][$db_table] ?? [];
         ?>
             <div class="detail-card">
                 <div class="detail-card-header">
@@ -521,14 +507,21 @@ function is_image_column($column_name){
                                         ?>
                                             <th><?php echo htmlspecialchars($header); ?></th>
                                         <?php endforeach; ?>
+                                        <?php if (!empty($tableReqs)): ?>
+                                            <th class="btn-action-hide-pdf">Support Query</th>
+                                        <?php endif; ?>
                                         <th class="text-center btn-action-hide-pdf" style="width: 100px;">Admin Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php foreach($rows as $row): 
+                                        $rowSno = (int)$row['sno'];
+                                        $rowReqs = $tableReqs[$rowSno] ?? [];
+                                        $hasOpenReq = !empty($rowReqs) && strcasecmp((string)($rowReqs[0]['status'] ?? 'Open'), 'Resolved') !== 0;
                                         $row_json = htmlspecialchars(json_encode($row), ENT_QUOTES, 'UTF-8');
+                                        $req_json = !empty($rowReqs) ? htmlspecialchars(json_encode($rowReqs[0]), ENT_QUOTES, 'UTF-8') : '';
                                     ?>
-                                        <tr>
+                                        <tr id="punch-row-<?php echo htmlspecialchars($db_table, ENT_QUOTES, 'UTF-8'); ?>-<?php echo $rowSno; ?>" class="<?php echo $hasOpenReq ? 'table-warning' : ''; ?>">
                                             <?php foreach($row as $col_name => $cell): 
                                                 if(in_array($col_name, $hidden)) continue;
 
@@ -548,9 +541,14 @@ function is_image_column($column_name){
                                                     ?>
                                                 </td>
                                             <?php endforeach; ?>
+                                            <?php if (!empty($tableReqs)): ?>
+                                                <td class="btn-action-hide-pdf">
+                                                    <?php blfRenderPunchRowQueryBadge($rowReqs); ?>
+                                                </td>
+                                            <?php endif; ?>
                                              <td class="text-center btn-action-hide-pdf">
                                                  <div class="d-flex align-items-center justify-content-center gap-2">
-                                                     <button type="button" onclick="editSubEntry('<?php echo $db_table; ?>', '<?php echo $row['sno']; ?>', '<?php echo $row_json; ?>')" class="btn-action-icon btn-action-edit" title="Edit Entry Record">
+                                                     <button type="button" data-row-btn="<?php echo htmlspecialchars($db_table, ENT_QUOTES, 'UTF-8'); ?>-<?php echo $rowSno; ?>" onclick="editSubEntry('<?php echo $db_table; ?>', '<?php echo $row['sno']; ?>', '<?php echo $row_json; ?>', '<?php echo $req_json; ?>')" class="btn-action-icon btn-action-edit" title="Edit Entry Record">
                                                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                                                      </button>
                                                      <a href="user_detail.php?id=<?php echo $user_id; ?>&name=<?php echo urlencode($user_name); ?>&del_table=<?php echo $db_table; ?>&del_id=<?php echo $row['sno']; ?>&from_date=<?php echo urlencode($from_date); ?>&to_date=<?php echo urlencode($to_date); ?>" onclick="return confirm('Are you sure you want to delete this record entry?');" class="btn-action-icon btn-action-delete" title="Delete Entry Record">
@@ -580,44 +578,9 @@ function is_image_column($column_name){
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
 
-    <script>
-    function editSubEntry(tableName, sno, rowJsonStr) {
-        try {
-            var row = JSON.parse(rowJsonStr);
-            document.getElementById('modal_sub_table').value = tableName;
-            document.getElementById('modal_sub_id').value = sno;
-            
-            var container = document.getElementById('modal_fields_container');
-            container.innerHTML = '';
-            
-            for (var key in row) {
-                if (key === 'sno' || key === 'user_id') continue;
-                
-                var colDiv = document.createElement('div');
-                colDiv.className = 'col-md-6 mb-3';
-                
-                var label = document.createElement('label');
-                label.className = 'form-label fs-13 fw-semibold text-dark';
-                label.innerText = key.replace(/_/g, ' ').toUpperCase();
-                
-                var input = document.createElement('input');
-                input.type = 'text';
-                input.name = key;
-                input.value = row[key] || '';
-                input.className = 'form-control';
-                
-                colDiv.appendChild(label);
-                colDiv.appendChild(input);
-                container.appendChild(colDiv);
-            }
-            
-            var modal = new bootstrap.Modal(document.getElementById('editSubEntryModal'));
-            modal.show();
-        } catch(e) {
-            console.error("Error editing sub entry:", e);
-        }
-    }
+    <?php blfRenderSubEntryEditScript($users_map, $_GET['edit_table'] ?? '', (int)($_GET['edit_id'] ?? 0)); ?>
 
+    <script>
     // Direct PDF File Download Handler
     document.getElementById('downloadPdf').addEventListener('click', function () {
         const button = document.getElementById('downloadPdf');

@@ -2,6 +2,7 @@
 import 'package:blf/app/modules/Referral/referral_api.dart';
 import 'package:blf/app/services/app_session.dart';
 import 'package:blf/app/services/home_api.dart';
+import 'package:blf/app/services/session_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -211,6 +212,11 @@ class TyfcbController extends GetxController {
     try {
       isLoading.value = true;
 
+      final isActive = await SessionGuard.verifyActiveAccount(
+        silentOnNetworkError: false,
+      );
+      if (!isActive) return;
+
       final userSno = AppSession.userSno;
       if (userSno == null) {
         throw Exception("Session expired. Please login again.");
@@ -238,7 +244,7 @@ class TyfcbController extends GetxController {
         comment.value = descriptionController.text.trim();
       }
 
-      final response = await HomeApi.insertThankYou(
+      await HomeApi.insertThankYou(
         userId: int.parse(userSno),
         amount: parsedAmount,
         businessCategory: businessCategory.value,

@@ -31,14 +31,14 @@ class AnnouncementsController extends GetxController {
       Announcement(
         title: "Welcome to Our Community!",
         description: "We are excited to have you here. Stay tuned for upcoming events and updates.",
-        imageUrl: "https://picsum.photos/300/150", // sample image
+        imageUrl: null,
         likes: 10,
         comments: ["Great news!", "Looking forward to it!"],
       ),
       Announcement(
         title: "Monthly Meetup Scheduled",
         description: "Our next monthly meetup will be on 20th December at 6 PM. Don't miss it!",
-        imageUrl: "https://picsum.photos/300/151",
+        imageUrl: null,
         likes: 7,
         comments: ["I will be there.", "Can't wait!"],
       ),

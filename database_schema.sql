@@ -37,6 +37,7 @@ CREATE TABLE `admin_event_create` (
   `sno` int(200) NOT NULL AUTO_INCREMENT,
   `user_id` varchar(900) NOT NULL,
   `name` text NOT NULL,
+  `event_tag` varchar(100) NOT NULL DEFAULT 'Monthly Meeting',
   `location` text NOT NULL,
   `start_date_time` text NOT NULL,
   `end_date_time` text NOT NULL,
@@ -63,6 +64,21 @@ CREATE TABLE `email_queue` (
   `sent_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `event_tags`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `event_tags` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  `slug` varchar(120) NOT NULL,
+  `color` varchar(20) NOT NULL DEFAULT '#0B4F37',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `created_at` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_event_tag_slug` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `feedback_testimonial`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -210,6 +226,7 @@ CREATE TABLE `notification` (
   `sno` int(11) NOT NULL AUTO_INCREMENT,
   `upload_by` varchar(500) NOT NULL DEFAULT 'user',
   `user_id` int(11) NOT NULL,
+  `event_id` int(11) DEFAULT NULL,
   `notification_type` varchar(900) NOT NULL DEFAULT 'yearly',
   `notification_title` text NOT NULL,
   `notification_detail` text NOT NULL,
@@ -219,7 +236,8 @@ CREATE TABLE `notification` (
   `user_seen` int(11) NOT NULL DEFAULT 0,
   `attend_status` varchar(900) NOT NULL,
   `attend_remark` text NOT NULL,
-  PRIMARY KEY (`sno`)
+  PRIMARY KEY (`sno`),
+  KEY `idx_notif_event_user` (`event_id`,`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `referral`;
@@ -263,6 +281,13 @@ CREATE TABLE `support` (
   `user_id` int(200) NOT NULL,
   `type` text NOT NULL,
   `message` longtext NOT NULL,
+  `punch_table` varchar(60) DEFAULT NULL,
+  `punch_id` int(11) DEFAULT NULL,
+  `punch_field` varchar(255) DEFAULT NULL,
+  `punch_summary` varchar(255) DEFAULT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'Open',
+  `admin_note` text DEFAULT NULL,
+  `resolved_at` datetime DEFAULT NULL,
   `date` text NOT NULL,
   PRIMARY KEY (`sno`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

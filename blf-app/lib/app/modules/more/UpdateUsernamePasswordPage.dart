@@ -1,4 +1,5 @@
 import 'package:blf/app/modules/more/update_bio_api.dart';
+import 'package:blf/app/services/auth_api.dart';
 import 'package:blf/app/services/home_api.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -111,24 +112,51 @@ class _UpdateUsernamePasswordPageState
                   CustomButton(
                     text: "Update Credentials",
                     onTap: () async {
-                      if (newPasswordController.text !=
-                          confirmPasswordController.text) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("Passwords do not match"),
-                          ),
-                        );
-                        return;
-                      }
-
                       if (userData == null || userSno == null) return;
+
+                      final newPass = newPasswordController.text.trim();
+                      final confirmPass = confirmPasswordController.text.trim();
+                      final currPass = currentPasswordController.text.trim();
+
+                      if (newPass.isNotEmpty) {
+                        if (currPass.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please enter your current password"),
+                            ),
+                          );
+                          return;
+                        }
+                        if (newPass != confirmPass) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Passwords do not match"),
+                            ),
+                          );
+                          return;
+                        }
+
+                        try {
+                          final email = (userData!["email"] ?? "").toString().trim();
+                          await AuthApi.login(email, currPass);
+                        } catch (_) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.red,
+                              content: Text("Current password is incorrect"),
+                            ),
+                          );
+                          return;
+                        }
+                      }
 
                       final payload = {
                         "name": usernameController.text,
                         "dob": userData!["dob"],
                         "email": userData!["email"],
-                        "password": newPasswordController.text.isNotEmpty
-                            ? newPasswordController.text
+                        "password": newPass.isNotEmpty
+                            ? newPass
                             : userData!["password"],
                         "mobile": userData!["mobile"],
                         "address1": userData!["address1"],
@@ -165,12 +193,11 @@ class _UpdateUsernamePasswordPageState
                       );
 
                       if (success) {
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text("Credentials Updated")),
                         );
-                        Future.microtask(() {
-                          Navigator.of(context).pop(true);
-                        });
+                        Navigator.of(context).pop(true);
                       }
                     },
                   ),

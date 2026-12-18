@@ -35,7 +35,6 @@ class SearchUser {
   });
 
   factory SearchUser.fromJson(Map<String, dynamic> json) {
-    String img = json["profile_image"] ?? "";
     String userSno = json["sno"]?.toString() ?? json["user_id"]?.toString() ?? json["id"]?.toString() ?? "";
 
     String addr1 = (json["address1"] ?? json["address"] ?? "").toString().trim();
@@ -56,7 +55,7 @@ class SearchUser {
 
     return SearchUser(
       sno: userSno,
-      image: img.isEmpty ? "" : (img.startsWith("http") ? img : imageBase + img),
+      image: ApiConfig.resolveImageUrl(json["profile_image"]),
       name: json["name"] ?? "",
       category: json["business_category"] ?? "",
       phone: json["mobile"] ?? json["phone"] ?? "",

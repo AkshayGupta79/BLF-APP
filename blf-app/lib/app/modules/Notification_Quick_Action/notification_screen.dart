@@ -8,7 +8,14 @@ import 'package:blf/utils/app_colors.dart';
 import 'notification_controller.dart';
 
 class NotificationScreen extends StatefulWidget {
-  const NotificationScreen({super.key});
+  final int initialTabIndex;
+  final String initialAdminFilter;
+
+  const NotificationScreen({
+    super.key,
+    this.initialTabIndex = 0,
+    this.initialAdminFilter = "All",
+  });
 
   @override
   State<NotificationScreen> createState() => _NotificationScreenState();
@@ -20,8 +27,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
   @override
   void initState() {
     super.initState();
-    // Data loading is handled by controller.onInit() via loadNotifications().
-    // No duplicate call needed here.
+    controller.selectedTabIndex.value = widget.initialTabIndex;
+    controller.adminStatusFilter.value = widget.initialAdminFilter;
+    controller.resetVisibleCount();
+    final hasCached = controller.adminNotifications.isNotEmpty ||
+        controller.personalNotifications.isNotEmpty;
+    controller.loadNotifications(silent: hasCached);
   }
 
   @override
@@ -58,6 +69,95 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 ),
               )),
           const SizedBox(height: 10),
+
+          // Status Filter Pills for Admin Events
+          Obx(() {
+            if (controller.selectedTabIndex.value != 0) {
+              return const SizedBox.shrink();
+            }
+
+            final selected = controller.adminStatusFilter.value;
+            return SizedBox(
+              height: 36,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: NotificationController.adminFilterOptions.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, idx) {
+                  final filter = NotificationController.adminFilterOptions[idx];
+                  final count = controller.countAdminByFilter(filter);
+                  final isSelected = selected == filter;
+
+                  Color activeBg = AppColors.primaryDark;
+                  Color activeBorder = AppColors.primaryDark;
+                  if (filter == "Present") {
+                    activeBg = const Color(0xFF2E7D32);
+                    activeBorder = const Color(0xFF2E7D32);
+                  } else if (filter == "Absent") {
+                    activeBg = const Color(0xFFC62828);
+                    activeBorder = const Color(0xFFC62828);
+                  } else if (filter == "Substitute") {
+                    activeBg = const Color(0xFFB45309);
+                    activeBorder = const Color(0xFFB45309);
+                  } else if (filter == "Medical Emergency") {
+                    activeBg = const Color(0xFF0369A1);
+                    activeBorder = const Color(0xFF0369A1);
+                  }
+
+                  return GestureDetector(
+                    onTap: () => controller.setAdminFilter(filter),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isSelected ? activeBg : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isSelected ? activeBorder : Colors.grey.shade300,
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            filter,
+                            style: GoogleFonts.kumbhSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isSelected ? Colors.white : Colors.grey.shade800,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? Colors.white.withValues(alpha: 0.22)
+                                  : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              "$count",
+                              style: GoogleFonts.kumbhSans(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: isSelected ? Colors.white : Colors.grey.shade700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          }),
+          Obx(() => controller.selectedTabIndex.value == 0
+              ? const SizedBox(height: 8)
+              : const SizedBox.shrink()),
 
           // Sub-Tab Filter Pills for Personal Events
           Obx(() {
@@ -158,7 +258,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
                 final List<Map<String, dynamic>> activeList;
                 if (controller.selectedTabIndex.value == 0) {
-                  activeList = controller.adminNotifications;
+                  activeList = controller.filteredAdminNotifications;
                 } else {
                   activeList = controller.personalSubTabIndex.value == 0
                       ? controller.receivedPunchNotifications
@@ -166,11 +266,15 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 }
 
                 if (activeList.isEmpty) {
-                  final isAdminTab = controller.selectedTabIndex.value == 0;
                   final isPersonalRxTab = controller.selectedTabIndex.value == 1 && controller.personalSubTabIndex.value == 0;
+                  final activeFilter = controller.adminStatusFilter.value;
 
-                  String emptyTitle = "No Admin Events found";
-                  String emptySub = "Events created by Admin will appear here";
+                  String emptyTitle = activeFilter != "All"
+                      ? "No $activeFilter Events found"
+                      : "No Admin Events found";
+                  String emptySub = activeFilter != "All"
+                      ? "Try selecting 'All' to view all admin events"
+                      : "Events created by Admin will appear here";
                   IconData emptyIcon = Icons.admin_panel_settings_outlined;
 
                   if (controller.selectedTabIndex.value == 1) {
@@ -244,25 +348,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     itemBuilder: (context, index) {
                     final item = activeList[index];
                   final isAdmin = NotificationController.isAdminEvent(item);
-                  final type = item["notification_type"] ?? "";
                   final isSeen = (item["user_seen"]?.toString() == "1");
-
-                  String readableType;
-                  Color badgeColor;
-
-                  switch (type.toString().toLowerCase()) {
-                    case "once":
-                      readableType = "Repeated Once";
-                      badgeColor = const Color(0xFF1565C0);
-                      break;
-                    case "yearly":
-                      readableType = "Repeated Yearly";
-                      badgeColor = const Color(0xFF2E7D32);
-                      break;
-                    default:
-                      readableType = type.toString().isNotEmpty ? type.toString() : "Event";
-                      badgeColor = AppColors.primary;
-                  }
 
                   return GestureDetector(
                     onTap: () async {
@@ -359,6 +445,72 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                       ],
                                     ),
                                   ),
+                                  if (isAdmin) ...[
+                                    Builder(
+                                      builder: (_) {
+                                        final rawActual = (item["actual_status"] ?? "").toString().trim();
+                                        final lowerActual = rawActual.toLowerCase();
+                                        final bool hasActual = rawActual.isNotEmpty && rawActual != "0" && lowerActual != "pending";
+                                        final rawAttend = hasActual
+                                            ? rawActual
+                                            : (item["attend_status"] ?? "").toString().trim();
+                                        final lower = rawAttend.toLowerCase();
+                                        if (rawAttend.isEmpty || rawAttend == "0" || lower == "pending") {
+                                          return const SizedBox.shrink();
+                                        }
+                                        final isNoShow = lower == "no-show" || lower == "no show";
+                                        final isPresent = lower == "present" || lower == "attended";
+                                        final isAbsent = lower == "absent" || lower == "uninformed absent";
+                                        final isMedical = lower == "medical emergency" || lower == "excused absent";
+
+                                        final bgColor = isNoShow
+                                            ? const Color(0xFF1F2937)
+                                            : isPresent
+                                                ? const Color(0xFFE8F5E9)
+                                                : isAbsent
+                                                    ? const Color(0xFFFFEBEE)
+                                                    : isMedical
+                                                        ? const Color(0xFFE0F2FE)
+                                                        : const Color(0xFFFFF8E1);
+                                        final borderColor = isNoShow
+                                            ? const Color(0xFF374151)
+                                            : isPresent
+                                                ? const Color(0xFFA5D6A7)
+                                                : isAbsent
+                                                    ? const Color(0xFFFFCDD2)
+                                                    : isMedical
+                                                        ? const Color(0xFFBAE6FD)
+                                                        : const Color(0xFFFFECB3);
+                                        final textColor = isNoShow
+                                            ? Colors.white
+                                            : isPresent
+                                                ? const Color(0xFF2E7D32)
+                                                : isAbsent
+                                                    ? const Color(0xFFC62828)
+                                                    : isMedical
+                                                        ? const Color(0xFF0369A1)
+                                                        : const Color(0xFFF57F17);
+
+                                        return Container(
+                                          margin: const EdgeInsets.only(left: 6),
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: bgColor,
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(color: borderColor, width: 1),
+                                          ),
+                                          child: Text(
+                                            isNoShow ? "NO-SHOW" : rawAttend.toUpperCase(),
+                                            style: GoogleFonts.kumbhSans(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                              color: textColor,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ],
                                 ],
                               ),
                               Flexible(

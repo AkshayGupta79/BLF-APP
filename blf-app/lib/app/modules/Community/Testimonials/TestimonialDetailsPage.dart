@@ -1,5 +1,4 @@
 import 'package:blf/utils/app_loader.dart';
-import 'package:blf/app/modules/Community/Testimonials/testimonials_api.dart';
 import 'package:blf/widgets/custom_appbar.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +8,7 @@ import 'package:blf/utils/slip_png_exporter.dart';
 import 'package:blf/app/services/notification_helper_service.dart';
 import 'package:blf/app/services/member_directory_service.dart';
 import 'package:blf/app/modules/Referral/referral_api.dart';
+import 'package:blf/widgets/punch_locked_notice.dart';
 import '../../../../utils/app_colors.dart';
 
 class TestimonialDetailsPage extends StatefulWidget {
@@ -50,17 +50,10 @@ class TestimonialDetailsPage extends StatefulWidget {
 
 class _TestimonialDetailsPageState extends State<TestimonialDetailsPage> {
   final GlobalKey _slipKey = GlobalKey();
-  bool _isEditing = false;
 
   late Map<String, dynamic> data;
   late String type;
   late bool isTestimonialMode;
-
-  late TextEditingController amountController;
-  late TextEditingController categoryController;
-  late TextEditingController refTypeController;
-  late TextEditingController descriptionController;
-  late TextEditingController messageController;
 
   @override
   void initState() {
@@ -74,7 +67,6 @@ class _TestimonialDetailsPageState extends State<TestimonialDetailsPage> {
     isTestimonialMode = widget.isProductAppreciation ||
         (amountStr == "0" && bizCatCheck.isEmpty && (data["member_id"] != null || data["message"] != null));
 
-    _initControllers();
     _resolveNameAndImage();
   }
 
@@ -119,197 +111,6 @@ class _TestimonialDetailsPageState extends State<TestimonialDetailsPage> {
     }
   }
 
-  void _initControllers() {
-    amountController = TextEditingController(text: (data["amount"] ?? "").toString());
-    categoryController = TextEditingController(text: (data["business_category"] ?? data["category"] ?? "").toString());
-    refTypeController = TextEditingController(text: (data["referral_type"] ?? data["type"] ?? "").toString());
-    descriptionController = TextEditingController(text: (data["description"] ?? data["message"] ?? data["comment"] ?? "").toString());
-    messageController = TextEditingController(text: (data["message"] ?? data["testimonial"] ?? data["feedback"] ?? data["comment"] ?? "").toString());
-  }
-
-  void _resetControllers() {
-    amountController.text = (data["amount"] ?? "").toString();
-    categoryController.text = (data["business_category"] ?? data["category"] ?? "").toString();
-    refTypeController.text = (data["referral_type"] ?? data["type"] ?? "").toString();
-    descriptionController.text = (data["description"] ?? data["message"] ?? data["comment"] ?? "").toString();
-    messageController.text = (data["message"] ?? data["testimonial"] ?? data["feedback"] ?? data["comment"] ?? "").toString();
-  }
-
-  @override
-  void dispose() {
-    amountController.dispose();
-    categoryController.dispose();
-    refTypeController.dispose();
-    descriptionController.dispose();
-    messageController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _saveChanges() async {
-    final int? sno = int.tryParse(data["sno"]?.toString() ?? "");
-    if (sno == null) return;
-
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
-
-      bool success = false;
-      if (isTestimonialMode) {
-        final msg = messageController.text.trim();
-        if (msg.isEmpty) {
-          Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Please enter feedback message")),
-          );
-          return;
-        }
-        success = await TestimonialsApi.updateProductAppreciation(
-          sno: sno,
-          message: msg,
-        );
-        if (success) {
-          data["message"] = msg;
-          data["testimonial"] = msg;
-          data["feedback"] = msg;
-        }
-      } else {
-        // BAC
-        final parsedAmt = double.tryParse(amountController.text.trim()) ?? 0.0;
-        final cat = categoryController.text.trim();
-        final rType = refTypeController.text.trim();
-        final desc = descriptionController.text.trim();
-
-        if (parsedAmt <= 0) {
-          Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Please enter a valid amount greater than 0")),
-          );
-          return;
-        }
-
-        success = await TestimonialsApi.updateBAC(
-          sno: sno,
-          amount: parsedAmt,
-          businessCategory: cat,
-          referralType: rType,
-          description: desc,
-        );
-        if (success) {
-          data["amount"] = parsedAmt.toStringAsFixed(2);
-          data["business_category"] = cat;
-          data["category"] = cat;
-          data["referral_type"] = rType;
-          data["description"] = desc;
-        }
-      }
-
-      if (!mounted) return;
-      Navigator.pop(context); // close loader
-
-      if (success) {
-        setState(() {
-          _isEditing = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFF1B5E20),
-            content: Text(isTestimonialMode
-                ? "Product Appreciation updated successfully"
-                : "BAC updated successfully"),
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: Colors.red,
-            content: Text(isTestimonialMode
-                ? "Failed to update Product Appreciation"
-                : "Failed to update BAC"),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: Colors.red,
-            content: Text(e.toString()),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _deletePunch() async {
-    final int? sno = int.tryParse(data["sno"]?.toString() ?? "");
-    if (sno == null) return;
-
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(isTestimonialMode ? "Delete Appreciation" : "Delete BAC"),
-        content: Text("Are you sure you want to delete this ${isTestimonialMode ? 'product appreciation' : 'business acknowledgement'}?"),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text("Cancel"),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade600),
-            child: const Text("Delete", style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true) return;
-
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
-
-      final recipientId = int.tryParse((data["given_user_id"] ?? data["member_id"] ?? "").toString());
-
-      if (isTestimonialMode) {
-        await TestimonialsApi.deleteTestimonial(sno, table: "feedback_testimonial");
-        if (recipientId != null) {
-          await NotificationHelperService.deletePunchNotification(
-            recipientUserId: recipientId,
-            punchType: "appreciation",
-          );
-        }
-      } else {
-        await TestimonialsApi.deleteTestimonial(sno, table: "thankyou_given");
-        if (recipientId != null) {
-          await NotificationHelperService.deletePunchNotification(
-            recipientUserId: recipientId,
-            punchType: "bac",
-          );
-        }
-      }
-
-      if (!mounted) return;
-      Navigator.pop(context); // close loader
-      Navigator.pop(context, true); // return back
-    } catch (e) {
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(backgroundColor: Colors.red, content: Text(e.toString())),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final date = data["date"]?.toString() ?? "";
@@ -336,10 +137,7 @@ class _TestimonialDetailsPageState extends State<TestimonialDetailsPage> {
                   children: [
                     _topCard(data),
                     const SizedBox(height: 16),
-                    if (_isEditing)
-                      _buildEditForm()
-                    else
-                      _contentBlock(data),
+                    _contentBlock(data),
                     const SizedBox(height: 12),
                     _buildWatermark(isTestimonialMode),
                   ],
@@ -352,210 +150,98 @@ class _TestimonialDetailsPageState extends State<TestimonialDetailsPage> {
             _displayToggle(),
 
             if (type == "given") ...[
-              const SizedBox(height: 24),
-              if (!_isEditing) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: SizedBox(
-                        height: 50,
-                        child: ElevatedButton.icon(
-                          onPressed: () async {
-                            final String rawDesc = (data["description"] ?? data["message"] ?? data["comment"] ?? "").toString().trim();
-                            final String bizCat = (data["business_category"] ?? data["category"] ?? "").toString().trim();
-                            final String refType = (data["referral_type"] ?? data["type"] ?? "Inside").toString().trim();
+              PunchLockedNotice(
+                punchTable: isTestimonialMode ? "feedback_testimonial" : "thankyou_given",
+                punchId: data["sno"]?.toString(),
+                categoryLabel: isTestimonialMode
+                    ? "Product Appreciation Slip"
+                    : "Business Acknowledgement Slip",
+                punchSummary: [
+                  "${isTestimonialMode ? "Member" : "Given To"}: ${(data["name"] ?? "Member").toString().trim()}",
+                  if (!isTestimonialMode) "Amount: ₹$amount",
+                  date.trim(),
+                ].where((e) => e.isNotEmpty).join(" • "),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    final String rawDesc = (data["description"] ?? data["message"] ?? data["comment"] ?? "").toString().trim();
+                    final String bizCat = (data["business_category"] ?? data["category"] ?? "").toString().trim();
+                    final String refType = (data["referral_type"] ?? data["type"] ?? "Inside").toString().trim();
 
-                            String slipText;
-                            String prefix;
+                    String slipText;
+                    String prefix;
 
-                            if (isTestimonialMode) {
-                              final String memberName = (data["name"] ?? "Member").toString().trim();
-                              slipText = 
-                                  "==================================\n"
-                                  "⭐ *PRODUCT APPRECIATION SLIP* ⭐\n"
-                                  "==================================\n\n"
-                                  "👤 *Member Name:* $memberName\n"
-                                  "📅 *Date:* $date\n"
-                                  "💬 *Testimonial:* $rawDesc\n\n"
-                                  "🏢 _Shared via Business Leaders Forum (BLF) Application_";
-                              prefix = "BLF_Appreciation_Slip";
-                            } else {
-                              // BAC Slip
-                              String giver = (data["giver_name"] ?? "").toString().trim();
-                              String recipient = (data["recipient_name"] ?? "").toString().trim();
+                    if (isTestimonialMode) {
+                      final String memberName = (data["name"] ?? "Member").toString().trim();
+                      slipText = 
+                          "==================================\n"
+                          "⭐ *PRODUCT APPRECIATION SLIP* ⭐\n"
+                          "==================================\n\n"
+                          "👤 *Member Name:* $memberName\n"
+                          "📅 *Date:* $date\n"
+                          "💬 *Testimonial:* $rawDesc\n\n"
+                          "🏢 _Shared via Business Leaders Forum (BLF) Application_";
+                      prefix = "BLF_Appreciation_Slip";
+                    } else {
+                      // BAC Slip
+                      String giver = (data["giver_name"] ?? "").toString().trim();
+                      String recipient = (data["recipient_name"] ?? "").toString().trim();
 
-                              if (giver.isEmpty || recipient.isEmpty) {
-                                final currentName = await NotificationHelperService.getSenderName();
-                                if (type == "given") {
-                                  giver = currentName.isNotEmpty ? currentName : "Member";
-                                  recipient = (data["name"] ?? "Member").toString().trim();
-                                } else {
-                                  giver = (data["name"] ?? "Member").toString().trim();
-                                  recipient = currentName.isNotEmpty ? currentName : "Member";
-                                }
-                              }
+                      if (giver.isEmpty || recipient.isEmpty) {
+                        final currentName = await NotificationHelperService.getSenderName();
+                        if (type == "given") {
+                          giver = currentName.isNotEmpty ? currentName : "Member";
+                          recipient = (data["name"] ?? "Member").toString().trim();
+                        } else {
+                          giver = (data["name"] ?? "Member").toString().trim();
+                          recipient = currentName.isNotEmpty ? currentName : "Member";
+                        }
+                      }
 
-                              slipText = 
-                                  "==================================\n"
-                                  "🌟 *BUSINESS ACKNOWLEDGEMENT SLIP* 🌟\n"
-                                  "==================================\n\n"
-                                  "👤 *Given By:* $giver\n"
-                                  "👤 *Given To:* $recipient\n"
-                                  "💰 *Business Amount:* ₹$amount\n"
-                                  "📂 *Business Category:* $bizCat\n"
-                                  "📈 *Referral Type:* $refType\n"
-                                  "📅 *Date:* $date\n"
-                                  "📝 *Description:* $rawDesc\n\n"
-                                  "🏢 _Shared via Business Leaders Forum (BLF) Application_";
-                              prefix = "BLF_BAC_Slip";
-                            }
+                      slipText = 
+                          "==================================\n"
+                          "🌟 *BUSINESS ACKNOWLEDGEMENT SLIP* 🌟\n"
+                          "==================================\n\n"
+                          "👤 *Given By:* $giver\n"
+                          "👤 *Given To:* $recipient\n"
+                          "💰 *Business Amount:* ₹$amount\n"
+                          "📂 *Business Category:* $bizCat\n"
+                          "📈 *Referral Type:* $refType\n"
+                          "📅 *Date:* $date\n"
+                          "📝 *Description:* $rawDesc\n\n"
+                          "🏢 _Shared via Business Leaders Forum (BLF) Application_";
+                      prefix = "BLF_BAC_Slip";
+                    }
 
-                            await SlipPngExporter.captureSaveAndSharePng(
-                              key: _slipKey,
-                              context: context,
-                              fileNamePrefix: prefix,
-                              slipText: slipText,
-                            );
-                          },
-                          icon: const Icon(Icons.share_rounded, color: Colors.white, size: 18),
-                          label: Text(
-                            "Share & Save (PNG)",
-                            style: GoogleFonts.kumbhSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
+                    await SlipPngExporter.captureSaveAndSharePng(
+                      key: _slipKey,
+                      context: context,
+                      fileNamePrefix: prefix,
+                      slipText: slipText,
+                    );
+                  },
+                  icon: const Icon(Icons.share_rounded, color: Colors.white, size: 18),
+                  label: Text(
+                    "Share & Save (PNG)",
+                    style: GoogleFonts.kumbhSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 1,
-                      child: SizedBox(
-                        height: 50,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            setState(() {
-                              _isEditing = true;
-                            });
-                          },
-                          icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 18),
-                          label: Text(
-                            "Edit",
-                            style: GoogleFonts.kumbhSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue.shade700,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 1,
-                      child: SizedBox(
-                        height: 50,
-                        child: ElevatedButton.icon(
-                          onPressed: _deletePunch,
-                          icon: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 18),
-                          label: Text(
-                            "Delete",
-                            style: GoogleFonts.kumbhSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red.shade600,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ] else ...[
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: SizedBox(
-                        height: 50,
-                        child: ElevatedButton.icon(
-                          onPressed: _saveChanges,
-                          icon: const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 18),
-                          label: Text(
-                            "Save Changes",
-                            style: GoogleFonts.kumbhSans(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2E7D32),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 1,
-                      child: SizedBox(
-                        height: 50,
-                        child: OutlinedButton.icon(
-                          onPressed: () {
-                            _resetControllers();
-                            setState(() {
-                              _isEditing = false;
-                            });
-                          },
-                          icon: const Icon(Icons.close_rounded, color: Colors.red, size: 16),
-                          label: Text(
-                            "Cancel",
-                            style: GoogleFonts.kumbhSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.red,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.red, width: 1.2),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ],
           ],
         ),
@@ -576,136 +262,6 @@ class _TestimonialDetailsPageState extends State<TestimonialDetailsPage> {
         showBackButton: true,
       ),
       body: contentBody,
-    );
-  }
-
-  Widget _buildEditForm() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFC),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.blue.shade50,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.blue.shade200),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.edit_note_rounded, color: Colors.blue.shade700, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    isTestimonialMode
-                        ? "Editing Appreciation: Modify message below and tap 'Save Changes'"
-                        : "Editing BAC: Modify fields below and tap 'Save Changes'",
-                    style: GoogleFonts.kumbhSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.blue.shade900,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          if (isTestimonialMode) ...[
-            _buildInputField(
-              "Feedback / Testimonial Message",
-              messageController,
-              Icons.chat_bubble_outline,
-              maxLines: 4,
-            ),
-          ] else ...[
-            _buildInputField(
-              "Business Amount (₹)",
-              amountController,
-              Icons.currency_rupee,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            ),
-            _buildInputField(
-              "Business Category",
-              categoryController,
-              Icons.category_outlined,
-            ),
-            _buildInputField(
-              "Referral Type",
-              refTypeController,
-              Icons.trending_up_outlined,
-            ),
-            _buildInputField(
-              "Description / Comments",
-              descriptionController,
-              Icons.description_outlined,
-              maxLines: 3,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInputField(
-    String label,
-    TextEditingController controller,
-    IconData icon, {
-    int maxLines = 1,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.kumbhSans(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          TextField(
-            controller: controller,
-            maxLines: maxLines,
-            keyboardType: keyboardType,
-            style: GoogleFonts.kumbhSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
-            decoration: InputDecoration(
-              prefixIcon: Icon(icon, color: Colors.grey.shade500, size: 20),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

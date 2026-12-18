@@ -117,6 +117,19 @@ function performCascadeDelete($con, $table, $id) {
         $con->query("DELETE FROM `group` WHERE sno = $id");
         return true;
     } elseif ($table === 'admin_event_create') {
+        $blkRes = @$con->query("SELECT DISTINCT user_id FROM `attendance_violations` WHERE event_id = $id AND action_taken = 'blocked'");
+        if ($blkRes) {
+            $unblockIds = [];
+            while ($br = $blkRes->fetch_assoc()) {
+                if ((int)$br['user_id'] > 0) $unblockIds[] = (int)$br['user_id'];
+            }
+            $blkRes->free();
+            if (!empty($unblockIds)) {
+                $con->query("UPDATE `user` SET `status` = 1 WHERE sno IN (" . implode(',', $unblockIds) . ") AND `status` = 0");
+            }
+        }
+        @$con->query("DELETE FROM `attendance_violations` WHERE event_id = $id");
+        $con->query("DELETE FROM `notification` WHERE `event_id` = $id");
         $con->query("DELETE FROM `admin_event_create` WHERE sno = $id");
         $con->query("DELETE FROM `event_user` WHERE event_id = $id OR admin_event_id = $id");
         return true;

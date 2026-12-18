@@ -1,6 +1,7 @@
 import 'package:blf/app/modules/bottombar/bottom_nav_page.dart';
 import 'package:blf/app/services/app_session.dart';
 import 'package:blf/app/services/home_api.dart';
+import 'package:blf/app/services/session_guard.dart';
 import 'package:blf/utils/app_snackbar.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
@@ -214,6 +215,11 @@ class OutsideReferralController extends GetxController {
 
     try {
       isLoading.value = true;
+
+      final isActive = await SessionGuard.verifyActiveAccount(
+        silentOnNetworkError: false,
+      );
+      if (!isActive) return;
 
       final userSno = AppSession.userSno;
       if (userSno == null) throw Exception("Session expired. Please login again.");

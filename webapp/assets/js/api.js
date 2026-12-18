@@ -77,12 +77,22 @@
             if (token) {
                 formData.append('token', token);
             }
-            for (const [key, val] of Object.entries(extra)) {
-                if (typeof val === 'object') {
-                    formData.append(key, JSON.stringify(val));
-                } else {
-                    formData.append(key, val);
+            const appendFormField = (fieldKey, fieldVal) => {
+                if (fieldVal !== null && typeof fieldVal === 'object') {
+                    if (Array.isArray(fieldVal)) {
+                        fieldVal.forEach((item, idx) => appendFormField(`${fieldKey}[${idx}]`, item));
+                    } else {
+                        for (const [subKey, subVal] of Object.entries(fieldVal)) {
+                            appendFormField(`${fieldKey}[${subKey}]`, subVal);
+                        }
+                    }
+                } else if (fieldVal !== undefined) {
+                    formData.append(fieldKey, fieldVal);
                 }
+            };
+
+            for (const [key, val] of Object.entries(extra)) {
+                appendFormField(key, val);
             }
 
             const headers = {};

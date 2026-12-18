@@ -1,14 +1,6 @@
-/// Backend switch: local XAMPP (testing) vs live server.
-/// ⚠️ Set [useLocal] = false before building a release / Play Store APK.
+/// Standalone backend configuration for the BLF mobile application.
 class ApiConfig {
-  static const bool useLocal = false;
-
-  /// Mac's WiFi IP running XAMPP (phone & Mac must be on the same WiFi).
-  /// Android emulator can also use "http://10.0.2.2/blf-admin-7-oct/".
-  static const String localBaseUrl = "http://192.168.1.35/blf-admin-7-oct/";
-  static const String liveBaseUrl = "https://blf.co.in/app-admin-2026-oct/";
-
-  static const String baseUrl = useLocal ? localBaseUrl : liveBaseUrl;
+  static const String baseUrl = "https://blf.co.in/blf-app-dec26/";
   static const String apiUrl = "${baseUrl}api/index.php";
   static const String imgUrl = "${baseUrl}img/";
 

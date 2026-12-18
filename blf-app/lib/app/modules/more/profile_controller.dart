@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:blf/app/services/home_api.dart';
+import 'package:blf/app/services/member_directory_service.dart';
+import 'package:blf/app/modules/home/home_controller.dart';
 import 'package:blf/utils/image_utils.dart';
 import 'profile_api.dart';
 import 'package:blf/utils/api_config.dart';
@@ -24,9 +26,6 @@ class ProfileController extends GetxController {
   var daysLeft = 0.obs;
   var isExpired = false.obs;
   var graceUntil = "".obs; // admin-given access after expiry
-
-  static const String imageBaseUrl =
-      "${ApiConfig.baseUrl}img/";
 
   int? userSno;
   Map<String, dynamic>? userData;
@@ -66,7 +65,7 @@ class ProfileController extends GetxController {
     if (resolvedImage.isNotEmpty) {
       profileImage.value = resolvedImage;
     } else {
-      profileImage.value = "https://picsum.photos/200";
+      profileImage.value = "";
     }
   }
 
@@ -122,6 +121,10 @@ class ProfileController extends GetxController {
 
       if (success) {
         await fetchUserProfile();
+        if (Get.isRegistered<HomeController>()) {
+          Get.find<HomeController>().profileImageUrl.value = profileImage.value;
+        }
+        MemberDirectoryService.refresh();
       }
 
 

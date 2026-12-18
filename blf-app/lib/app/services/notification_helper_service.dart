@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'home_api.dart';
+import 'package:blf/app/services/app_session.dart';
 import 'package:blf/utils/api_config.dart';
 import 'package:blf/app/modules/Notification_Quick_Action/notification_api.dart';
 import 'package:blf/app/modules/Notification_Quick_Action/notification_controller.dart';
@@ -102,15 +103,27 @@ class NotificationHelperService {
   /// - Automatically marks notification as read (`user_seen = 1`)
   /// - Opens actual Punch Slip (Referral, P2P, BAC, Appreciation) or Event Detail
   static Future<void> routeNotificationTap(BuildContext context, Map<String, dynamic> item) async {
-    // 1. Mark as read immediately in database
-    try {
-      final user = await HomeApi.fetchUser();
-      final userId = user["sno"];
-      final notificationId = item["sno"];
-      if (userId != null && notificationId != null) {
-        await NotificationApi.processNotification(userId: userId, notificationId: notificationId);
-      }
-    } catch (_) {}
+    // 1. Mark as read in background without blocking navigation
+    final notificationId = item["sno"];
+    final bool alreadySeen = item["user_seen"]?.toString() == "1";
+    if (!alreadySeen && notificationId != null) {
+      item["user_seen"] = "1";
+      Future(() async {
+        try {
+          String? userId = AppSession.userSno;
+          if (userId == null || userId.isEmpty) {
+            final user = await HomeApi.fetchUser();
+            userId = user["sno"]?.toString();
+          }
+          if (userId != null && userId.isNotEmpty) {
+            await NotificationApi.processNotification(
+              userId: userId,
+              notificationId: notificationId,
+            );
+          }
+        } catch (_) {}
+      });
+    }
 
     final bool isAdmin = NotificationController.isAdminEvent(item);
     final bool isPunch = NotificationController.isReceivedPunchData(item);

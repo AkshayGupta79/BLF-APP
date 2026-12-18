@@ -10,6 +10,7 @@ if(empty($_SESSION['admin_token']) && empty($_SESSION['ADMINits_ecom_b'])) {
 
 
 include('config.php');
+require_once __DIR__ . '/../event_helper.php';
 
 require __DIR__ . '/vendor/autoload.php';
 use Dompdf\Dompdf;
@@ -34,20 +35,7 @@ if (!empty($event['user_id'])) {
 }
 
 // Fetch attendance status & remarks from notification table for this event
-$attendance_map = [];
-if (!empty($event['name']) && !empty($uids)) {
-    $name_esc = mysqli_real_escape_string($con, $event['name']);
-    $uids_str = implode(',', $uids);
-    $n_res = $con->query("SELECT user_id, attend_status, attend_remark FROM notification WHERE user_id IN ($uids_str) AND LOWER(notification_title) = LOWER('$name_esc')");
-    if ($n_res) {
-        while ($n = $n_res->fetch_assoc()) {
-            $attendance_map[$n['user_id']] = [
-                'status' => !empty($n['attend_status']) ? trim($n['attend_status']) : 'Pending',
-                'remark' => !empty($n['attend_remark']) ? trim($n['attend_remark']) : ''
-            ];
-        }
-    }
-}
+$attendance_map = blfFetchEventAttendanceMap($con, $event, $uids);
 
 // Fetch attendees details
 $attendees = [];
@@ -90,6 +78,7 @@ foreach ($attendees as $a) {
 
 // Prepare HTML for PDF
 $title = htmlspecialchars($event['name'] ?: 'Event Details');
+$event_tag = htmlspecialchars(!empty($event['event_tag']) ? $event['event_tag'] : 'Monthly Meeting');
 $location = htmlspecialchars($event['location'] ?: 'N/A');
 $start_date = htmlspecialchars($event['start_date_time'] ?: 'N/A');
 $end_date = htmlspecialchars($event['end_date_time'] ?: 'N/A');
@@ -259,15 +248,20 @@ $html = '
             </td>
         </tr>
         <tr>
-            <td colspan="2">
+            <td>
                 <div class="label">Event Date</div>
                 <div class="value">' . $start_date . '</div>
+            </td>
+            <td>
+                <div class="label">Event Tag</div>
+                <div class="value">' . $event_tag . '</div>
             </td>
         </tr>
     </table>
 
     <div class="summary-bar">
         <span class="summary-item">Total Assigned: ' . $total_attendees . '</span>
+        <span class="summary-item st-present">Attended (P + Sub): ' . ($cnt_present + $cnt_substitute) . '</span>
         <span class="summary-item st-present">Present: ' . $cnt_present . '</span>
         <span class="summary-item st-absent">Absent: ' . $cnt_absent . '</span>
         <span class="summary-item st-substitute">Substitute: ' . $cnt_substitute . '</span>

@@ -102,7 +102,7 @@ class GalleryController extends GetxController {
       final userId = AppSession.userSno;
 
 
-      final response = await GalleryApi.insertGallery(
+      await GalleryApi.insertGallery(
         userId: userId!,
         file: selectedFile.value!,
       );

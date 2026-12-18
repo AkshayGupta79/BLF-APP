@@ -1,7 +1,6 @@
 import 'package:blf/utils/app_loader.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:blf/app/modules/Gallery/full_screen_media.dart';
-import 'package:blf/app/modules/P2P/p2p_api.dart';
 import 'package:blf/app/modules/Referral/referral_api.dart';
 import 'package:blf/widgets/custom_appbar.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +9,7 @@ import 'package:blf/utils/app_colors.dart';
 import 'package:blf/utils/slip_png_exporter.dart';
 import 'package:blf/utils/api_config.dart';
 import 'package:blf/app/services/app_session.dart';
-import 'package:blf/app/services/notification_helper_service.dart';
+import 'package:blf/widgets/punch_locked_notice.dart';
 
 class P2PDetailScreen extends StatefulWidget {
   final Map<String, dynamic> data;
@@ -38,46 +37,12 @@ class P2PDetailScreen extends StatefulWidget {
 class _P2PDetailScreenState extends State<P2PDetailScreen> {
   String userName = "";
   bool isLoading = true;
-  bool _isEditing = false;
   final GlobalKey _slipKey = GlobalKey();
-
-  late TextEditingController locationController;
-  late TextEditingController meetingDateController;
-  late TextEditingController agendaController;
-  late TextEditingController summaryController;
-  late TextEditingController initiatedByController;
 
   @override
   void initState() {
     super.initState();
-    _initControllers();
     _loadUserName();
-  }
-
-  void _initControllers() {
-    locationController = TextEditingController(text: (widget.data["location"] ?? "").toString());
-    meetingDateController = TextEditingController(text: (widget.data["meeting_date"] ?? "").toString());
-    agendaController = TextEditingController(text: (widget.data["agenda"] ?? "").toString());
-    summaryController = TextEditingController(text: (widget.data["meeting_summary"] ?? "").toString());
-    initiatedByController = TextEditingController(text: (widget.data["initiated_by"] ?? "").toString());
-  }
-
-  void _resetFormValues() {
-    locationController.text = (widget.data["location"] ?? "").toString();
-    meetingDateController.text = (widget.data["meeting_date"] ?? "").toString();
-    agendaController.text = (widget.data["agenda"] ?? "").toString();
-    summaryController.text = (widget.data["meeting_summary"] ?? "").toString();
-    initiatedByController.text = (widget.data["initiated_by"] ?? "").toString();
-  }
-
-  @override
-  void dispose() {
-    locationController.dispose();
-    meetingDateController.dispose();
-    agendaController.dispose();
-    summaryController.dispose();
-    initiatedByController.dispose();
-    super.dispose();
   }
 
   Future<void> _loadUserName() async {
@@ -291,59 +256,25 @@ class _P2PDetailScreenState extends State<P2PDetailScreen> {
                                 widget.data["image"].toString().isNotEmpty)
                               _buildMeetingImage(widget.data["image"]),
 
-                            if (_isEditing) ...[
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 16),
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue.shade50,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.blue.shade200),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.edit_note_rounded, color: Colors.blue.shade700, size: 20),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        "Editing Meeting: Modify fields below and tap 'Save Changes'",
-                                        style: GoogleFonts.kumbhSans(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.blue.shade900,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              _buildField("Meeting With", userName, Icons.person_outline),
-                              _buildInputField("Initiated By", initiatedByController, Icons.connect_without_contact_outlined),
-                              _buildInputField("Location", locationController, Icons.location_on_outlined),
-                              _buildDateField("Meeting Date", meetingDateController, Icons.calendar_today_outlined, onTap: _pickMeetingDate),
-                              _buildInputField("Agenda", agendaController, Icons.menu_book_outlined),
-                              _buildInputField("Meeting Summary", summaryController, Icons.description_outlined, maxLines: 3),
-                            ] else ...[
-                              _buildField("Meeting With", userName, Icons.person_outline),
-                              _buildField(
-                                "Initiated By",
-                                widget.data["initiated_by"],
-                                Icons.connect_without_contact_outlined,
-                              ),
-                              _buildField("Location", widget.data["location"], Icons.location_on_outlined),
-                              _buildField(
-                                "Meeting Date",
-                                widget.data["meeting_date"],
-                                Icons.calendar_today_outlined,
-                              ),
-                              _buildField("Created Date", widget.data["date"], Icons.edit_calendar_outlined),
-                              _buildField("Agenda", widget.data["agenda"], Icons.menu_book_outlined),
-                              _buildField(
-                                "Meeting Summary",
-                                widget.data["meeting_summary"],
-                                Icons.description_outlined,
-                              ),
-                            ],
+                            _buildField("Meeting With", userName, Icons.person_outline),
+                            _buildField(
+                              "Initiated By",
+                              widget.data["initiated_by"],
+                              Icons.connect_without_contact_outlined,
+                            ),
+                            _buildField("Location", widget.data["location"], Icons.location_on_outlined),
+                            _buildField(
+                              "Meeting Date",
+                              widget.data["meeting_date"],
+                              Icons.calendar_today_outlined,
+                            ),
+                            _buildField("Created Date", widget.data["date"], Icons.edit_calendar_outlined),
+                            _buildField("Agenda", widget.data["agenda"], Icons.menu_book_outlined),
+                            _buildField(
+                              "Meeting Summary",
+                              widget.data["meeting_summary"],
+                              Icons.description_outlined,
+                            ),
 
                             const SizedBox(height: 12),
                             _buildWatermark(),
@@ -362,171 +293,77 @@ class _P2PDetailScreenState extends State<P2PDetailScreen> {
                         color: Colors.white,
                         border: Border(top: BorderSide(color: Colors.grey.shade100, width: 1.2)),
                       ),
-                      child: Row(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (!_isEditing) ...[
-                            Expanded(
-                              flex: 2,
-                              child: ElevatedButton.icon(
-                                onPressed: () async {
-                                  final rawImage = widget.data["image"]?.toString() ?? "";
-                                  String imagePart = "";
-                                  if (rawImage.isNotEmpty) {
-                                    final cleaned = rawImage.replaceFirst(RegExp(r'^\.\./img/'), '');
-                                    final imageUrl = "${ApiConfig.baseUrl}img/$cleaned";
-                                    imagePart = "📸 *Meeting Photo:* $imageUrl\n\n";
-                                  }
+                          PunchLockedNotice(
+                            punchTable: "meeting_one_to_one",
+                            punchId: widget.data["sno"]?.toString(),
+                            categoryLabel: "P2P Meeting Slip",
+                            punchSummary: [
+                              "Meeting With: $userName",
+                              (widget.data["location"] ?? "").toString().trim(),
+                              (widget.data["meeting_date"] ?? "").toString().trim(),
+                            ].where((e) => e.isNotEmpty).join(" • "),
+                          ),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () async {
+                                final rawImage = widget.data["image"]?.toString() ?? "";
+                                String imagePart = "";
+                                if (rawImage.isNotEmpty) {
+                                  final cleaned = rawImage.replaceFirst(RegExp(r'^\.\./img/'), '');
+                                  final imageUrl = "${ApiConfig.baseUrl}img/$cleaned";
+                                  imagePart = "📸 *Meeting Photo:* $imageUrl\n\n";
+                                }
 
-                                  final String meetingLocation = (widget.data["location"] ?? "").toString().trim();
-                                  final String meetingDate = (widget.data["meeting_date"] ?? "").toString().trim();
-                                  final String initiatedBy = (widget.data["initiated_by"] ?? "").toString().trim();
-                                  final String agenda = (widget.data["agenda"] ?? "").toString().trim();
-                                  final String meetingSummary = (widget.data["meeting_summary"] ?? "").toString().trim();
+                                final String meetingLocation = (widget.data["location"] ?? "").toString().trim();
+                                final String meetingDate = (widget.data["meeting_date"] ?? "").toString().trim();
+                                final String initiatedBy = (widget.data["initiated_by"] ?? "").toString().trim();
+                                final String agenda = (widget.data["agenda"] ?? "").toString().trim();
+                                final String meetingSummary = (widget.data["meeting_summary"] ?? "").toString().trim();
 
-                                  final String slipText = 
-                                      "==================================\n"
-                                      "🤝 *BLF P2P MEETING SLIP* 🌟\n"
-                                      "==================================\n\n"
-                                      "👤 *Met With:* $userName\n"
-                                      "🙋‍♂️ *Initiated By:* $initiatedBy\n"
-                                      "📍 *Meeting Location:* $meetingLocation\n"
-                                      "📅 *Meeting Date:* $meetingDate\n"
-                                      "📋 *Agenda:* $agenda\n"
-                                      "📝 *Meeting Summary:* $meetingSummary\n\n"
-                                      "$imagePart"
-                                      "🏢 _Shared via Business Leaders Forum (BLF) Application_";
+                                final String slipText = 
+                                    "==================================\n"
+                                    "🤝 *BLF P2P MEETING SLIP* 🌟\n"
+                                    "==================================\n\n"
+                                    "👤 *Met With:* $userName\n"
+                                    "🙋‍♂️ *Initiated By:* $initiatedBy\n"
+                                    "📍 *Meeting Location:* $meetingLocation\n"
+                                    "📅 *Meeting Date:* $meetingDate\n"
+                                    "📋 *Agenda:* $agenda\n"
+                                    "📝 *Meeting Summary:* $meetingSummary\n\n"
+                                    "$imagePart"
+                                    "🏢 _Shared via Business Leaders Forum (BLF) Application_";
 
-                                  await SlipPngExporter.captureSaveAndSharePng(
-                                    key: _slipKey,
-                                    context: context,
-                                    fileNamePrefix: "BLF_P2P_Slip",
-                                    slipText: slipText,
-                                  );
-                                },
-                                icon: const Icon(Icons.share_rounded, color: Colors.white, size: 16),
-                                label: Text(
-                                  "Share & Save (PNG)",
-                                  style: GoogleFonts.kumbhSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  elevation: 0,
+                                await SlipPngExporter.captureSaveAndSharePng(
+                                  key: _slipKey,
+                                  context: context,
+                                  fileNamePrefix: "BLF_P2P_Slip",
+                                  slipText: slipText,
+                                );
+                              },
+                              icon: const Icon(Icons.share_rounded, color: Colors.white, size: 16),
+                              label: Text(
+                                "Share & Save (PNG)",
+                                style: GoogleFonts.kumbhSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 1,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  setState(() {
-                                    _isEditing = true;
-                                  });
-                                },
-                                icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 16),
-                                label: Text(
-                                  "Edit",
-                                  style: GoogleFonts.kumbhSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.blue.shade700,
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  elevation: 0,
-                                ),
+                                elevation: 0,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 1,
-                              child: ElevatedButton.icon(
-                                onPressed: _deleteMeeting,
-                                icon: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 16),
-                                label: Text(
-                                  "Delete",
-                                  style: GoogleFonts.kumbhSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red.shade600,
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  elevation: 0,
-                                ),
-                              ),
-                            ),
-                          ] else ...[
-                            Expanded(
-                              flex: 2,
-                              child: ElevatedButton.icon(
-                                onPressed: _saveP2PChanges,
-                                icon: const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 18),
-                                label: Text(
-                                  "Save Changes",
-                                  style: GoogleFonts.kumbhSans(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF2E7D32),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  elevation: 0,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 1,
-                              child: OutlinedButton.icon(
-                                onPressed: () {
-                                  _resetFormValues();
-                                  setState(() {
-                                    _isEditing = false;
-                                  });
-                                },
-                                icon: const Icon(Icons.close_rounded, color: Colors.red, size: 16),
-                                label: Text(
-                                  "Cancel",
-                                  style: GoogleFonts.kumbhSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: Colors.red, width: 1.2),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ],
                       ),
                     ),
@@ -573,152 +410,6 @@ class _P2PDetailScreenState extends State<P2PDetailScreen> {
         ],
       ),
     );
-  }
-
-  Future<void> _pickMeetingDate() async {
-    DateTime initial = DateTime.tryParse(meetingDateController.text) ?? DateTime.now();
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (picked != null) {
-      meetingDateController.text = picked.toIso8601String().split("T").first;
-      setState(() {});
-    }
-  }
-
-  Future<void> _saveP2PChanges() async {
-    final int? sno = int.tryParse(widget.data["sno"]?.toString() ?? "");
-    if (sno == null) return;
-
-    if (locationController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter meeting location")),
-      );
-      return;
-    }
-
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
-
-      final success = await P2PApi.updateMeeting(
-        sno: sno,
-        location: locationController.text.trim(),
-        meetingDate: meetingDateController.text.trim(),
-        agenda: agendaController.text.trim(),
-        meetingSummary: summaryController.text.trim(),
-        initiatedBy: initiatedByController.text.trim(),
-      );
-
-      if (!mounted) return;
-      Navigator.pop(context); // close loader
-
-      if (success) {
-        setState(() {
-          _isEditing = false;
-          widget.data["location"] = locationController.text.trim();
-          widget.data["meeting_date"] = meetingDateController.text.trim();
-          widget.data["agenda"] = agendaController.text.trim();
-          widget.data["meeting_summary"] = summaryController.text.trim();
-          widget.data["initiated_by"] = initiatedByController.text.trim();
-        });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF1B5E20),
-            content: Text("P2P Meeting updated successfully"),
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Colors.red,
-            content: Text("Failed to update P2P Meeting"),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: Colors.red,
-            content: Text(e.toString()),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _deleteMeeting() async {
-    final int? sno = widget.data["sno"];
-    if (sno == null) return;
-
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text("Delete Meeting"),
-        content: const Text(
-          "This action cannot be undone.\nDo you want to continue?",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text("Cancel"),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade600,
-            ),
-            child: const Text("Delete"),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true) return;
-
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
-
-      await P2PApi.deleteMeeting(sno);
-
-      final recipientId = int.tryParse(widget.data["with_user_id"]?.toString() ?? "");
-      if (recipientId != null) {
-        await NotificationHelperService.deletePunchNotification(
-          recipientUserId: recipientId,
-          punchType: "p2p",
-        );
-      }
-
-      if (!mounted) return;
-
-      Navigator.pop(context); // remove loader
-      Navigator.pop(context, true); // go back
-    } catch (e) {
-      if (!mounted) return;
-
-      Navigator.pop(context);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.red.shade600,
-          content: Text(e.toString()),
-        ),
-      );
-    }
   }
 
   Widget _buildHeader() {
@@ -790,109 +481,4 @@ class _P2PDetailScreenState extends State<P2PDetailScreen> {
     );
   }
 
-  Widget _buildInputField(
-    String label,
-    TextEditingController controller,
-    IconData icon, {
-    int maxLines = 1,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.kumbhSans(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          TextField(
-            controller: controller,
-            maxLines: maxLines,
-            style: GoogleFonts.kumbhSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
-            decoration: InputDecoration(
-              prefixIcon: Icon(icon, color: Colors.grey.shade500, size: 20),
-              filled: true,
-              fillColor: Colors.grey.shade50,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey.shade200, width: 1),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey.shade200, width: 1),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDateField(
-    String label,
-    TextEditingController controller,
-    IconData icon, {
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.kumbhSans(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          TextField(
-            controller: controller,
-            readOnly: true,
-            onTap: onTap,
-            style: GoogleFonts.kumbhSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
-            decoration: InputDecoration(
-              prefixIcon: Icon(icon, color: Colors.grey.shade500, size: 20),
-              suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
-              filled: true,
-              fillColor: Colors.grey.shade50,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey.shade200, width: 1),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey.shade200, width: 1),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

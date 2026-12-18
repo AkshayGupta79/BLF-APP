@@ -59,19 +59,51 @@ if ($useLive) {
     }
 
     $ch = curl_init(LIVE_API_URL);
-    $payloadJson = json_encode($input);
 
-    $httpHeaders = [
-        'Content-Type: application/json',
-        'Content-Length: ' . strlen($payloadJson)
-    ];
-    if (!empty($token)) {
-        $httpHeaders[] = 'Authorization: ' . $token;
+    if (!empty($_FILES)) {
+        // Forward multipart/form-data including uploaded files
+        $postFields = [];
+        $flattenPost = function ($arr, $prefix = '') use (&$flattenPost, &$postFields) {
+            foreach ($arr as $k => $v) {
+                $fieldKey = $prefix === '' ? $k : "{$prefix}[{$k}]";
+                if (is_array($v)) {
+                    $flattenPost($v, $fieldKey);
+                } else {
+                    $postFields[$fieldKey] = $v;
+                }
+            }
+        };
+        $flattenPost($_POST);
+
+        foreach ($_FILES as $fieldName => $fileInfo) {
+            if (!is_array($fileInfo['name']) && $fileInfo['error'] === UPLOAD_ERR_OK) {
+                $postFields[$fieldName] = new CURLFile(
+                    $fileInfo['tmp_name'],
+                    $fileInfo['type'] ?: 'application/octet-stream',
+                    $fileInfo['name']
+                );
+            }
+        }
+
+        $httpHeaders = [];
+        if (!empty($token)) {
+            $httpHeaders[] = 'Authorization: ' . $token;
+        }
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+    } else {
+        $payloadJson = json_encode($input);
+        $httpHeaders = [
+            'Content-Type: application/json',
+            'Content-Length: ' . strlen($payloadJson)
+        ];
+        if (!empty($token)) {
+            $httpHeaders[] = 'Authorization: ' . $token;
+        }
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payloadJson);
     }
 
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $payloadJson);
     curl_setopt($ch, CURLOPT_HTTPHEADER, $httpHeaders);
     curl_setopt($ch, CURLOPT_TIMEOUT, 30);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);

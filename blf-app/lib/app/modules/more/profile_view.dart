@@ -6,6 +6,7 @@ import 'package:blf/app/modules/more/Update_Bio_Page.dart';
 import 'package:blf/app/modules/more/my_business_about_page.dart';
 import 'package:blf/app/modules/more/update_address_page.dart';
 import 'package:blf/app/modules/more/update_contact_page.dart';
+import 'package:blf/app/modules/more/update_dates_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -341,6 +342,13 @@ class ProfileView extends GetView<ProfileController> {
                   context: Get.context!,
                   message: "Opening Bio settings...",
                   page: UpdateBioPage(),
+                );
+              }),
+              _primaryButton("Birthday & Anniversary", Icons.cake_outlined, () {
+                AppLoader.navigateWithLoader(
+                  context: Get.context!,
+                  message: "Opening Birthday & Anniversary...",
+                  page: const UpdateDatesPage(),
                 );
               }),
 

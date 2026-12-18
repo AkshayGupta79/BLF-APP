@@ -1049,6 +1049,13 @@ require_once 'subscription_check.php';
 
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link <?php echo $current_page == 'mail_logs.php' ? 'active' : ''; ?>" href="mail_logs.php">
+                            <i class="ri-mail-send-line"></i>
+                            <span>Mail Logs</span>
+                        </a>
+                    </li>
+
                     <?php endif; ?>
 
                     <!-- PROFILE -->
